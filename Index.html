@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c0918">
+<title>SORI · 소리 — голосовой тренажёр корейских слов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0918;--bg2:#141026;--sf:#1a1433;--sf2:#231b46;--sf3:#2c2258;
+  --line:rgba(139,123,255,.17);--line2:rgba(139,123,255,.32);
+  --ink:#f5f1ff;--muted:#a9a1c9;--dim:#8a82ad;
+  --vio:#8b7bff;--vio2:#5b46e0;--mag:#ff4d9d;--cyan:#3ee0ff;--blue:#4d7cff;
+  --red:#ff4d5e;--amber:#ffb020;--jade:#3ce6a6;--coral:#ff7a59;--orchid:#e35bff;--lime:#9fe04d;
+  --tb:64px;--rad:18px;
+  --grad:linear-gradient(135deg,#7c5cff 0%,#c445e0 55%,#e83d97 100%);
+  --grad2:linear-gradient(135deg,#3ee0ff,#8b7bff 55%,#ff4d9d);
+  --kr:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --disp:'Unbounded','Manrope',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.55 'Manrope',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body.locked{overflow:hidden}
+::selection{background:rgba(255,77,157,.4)}
+*{scrollbar-width:thin;scrollbar-color:#6d5df6 #141026}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#141026}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7c5cff,#e83d97);border-radius:8px;border:2px solid #141026}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#9d85ff,#ff5fae)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+a{color:var(--cyan)}
+svg.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none}
+.aurora{position:fixed;border-radius:50%;filter:blur(95px);opacity:.5;z-index:0;pointer-events:none;mix-blend-mode:screen}
+.au1{width:56vw;height:56vw;left:-14vw;top:-18vw;background:radial-gradient(circle,#4b2fd0 0%,transparent 65%);animation:drift1 46s ease-in-out infinite alternate}
+.au2{width:44vw;height:44vw;right:-12vw;top:6vh;background:radial-gradient(circle,#a1216e 0%,transparent 65%);animation:drift2 38s ease-in-out infinite alternate}
+.au3{width:40vw;height:40vw;left:22vw;bottom:-22vw;background:radial-gradient(circle,#0e5f86 0%,transparent 65%);animation:drift1 52s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-8vw,9vh) scale(.9)}}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E")}
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--tb);z-index:50;display:flex;align-items:center;gap:12px;padding:0 20px;background:rgba(14,10,28,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.brand .mark{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(255,77,157,.45))}
+.brand b{font:900 19px var(--disp);letter-spacing:.06em;background:var(--grad2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .krchip{font:700 12px var(--kr);color:var(--mag);border:1px solid rgba(255,77,157,.45);border-radius:8px;padding:2px 7px;background:rgba(255,77,157,.08)}
+.tspace{flex:1}
+.pill{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--sf);font-weight:800;font-size:14px;white-space:nowrap}
+.pill.streak{color:var(--amber);border-color:rgba(255,176,32,.35)}
+.pill.streak .ic{animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.12) rotate(3deg)}}
+.pill.xp{color:var(--cyan);border-color:rgba(62,224,255,.3)}
+.pill.flash{animation:pflash .6s}
+@keyframes pflash{30%{transform:scale(1.15);box-shadow:0 0 22px rgba(62,224,255,.5)}}
+#lvlChip{font:700 11px var(--disp);color:var(--vio);letter-spacing:.05em;padding:6px 10px;border:1px dashed var(--line2);border-radius:9px}
+.icbtn{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--sf);color:var(--muted);transition:.2s}
+.icbtn:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(124,92,255,.25)}
+.icbtn.on{color:var(--jade);border-color:rgba(60,230,166,.4)}
+.icbtn.off{color:var(--red);border-color:rgba(255,77,94,.4)}
+#sidenav{position:fixed;left:0;top:var(--tb);bottom:0;width:232px;z-index:40;padding:22px 14px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);background:rgba(16,12,32,.6);backdrop-filter:blur(8px)}
+.navlink{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:var(--muted);font-weight:700;font-size:14.5px;position:relative;transition:.2s;text-align:left;width:100%}
+.navlink:hover{color:var(--ink);background:var(--sf)}
+.navlink.act{color:var(--ink);background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(232,61,151,.14));border:1px solid var(--line2)}
+.navlink.act::before{content:'';position:absolute;left:-14px;top:20%;bottom:20%;width:3px;border-radius:3px;background:var(--grad)}
+.navlink .bdg{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--mag);color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,77,157,.6);animation:pulseB 2s infinite}
+@keyframes pulseB{50%{box-shadow:0 0 20px rgba(255,77,157,.9)}}
+.navfoot{margin-top:auto;padding:14px;border-radius:14px;border:1px dashed var(--line2);font-size:12px;color:var(--dim);line-height:1.6}
+.navfoot b{color:var(--vio);font-family:var(--kr)}
+main{position:relative;z-index:1;margin-left:232px;padding:calc(var(--tb) + 26px) 30px 60px;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto}
+#tabbar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;height:66px;background:rgba(14,10,28,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabbar .tabs{display:flex;height:66px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:10.5px;font-weight:700;position:relative}
+.tab.act{color:var(--ink)}
+.tab.act .ic{color:var(--mag);filter:drop-shadow(0 0 8px rgba(255,77,157,.7))}
+.tab.act::after{content:'';position:absolute;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--grad)}
+.tab .dot{position:absolute;top:10px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--mag);box-shadow:0 0 8px var(--mag)}
+.page{animation:pageIn .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}}
+.anim{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+h1{font:800 clamp(24px,3.4vw,36px)/1.2 var(--disp);letter-spacing:-.01em}
+h2{font:700 19px var(--disp)}
+h3{font:700 15px var(--disp)}
+.sub{color:var(--muted);font-size:14.5px}
+.eyebrow{font:700 11px var(--disp);letter-spacing:.22em;color:var(--mag);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:'';width:22px;height:2px;background:var(--grad)}
+.card{background:linear-gradient(160deg,var(--sf),var(--bg2));border:1px solid var(--line);border-radius:var(--rad);padding:22px;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:14px;font-weight:800;font-size:14.5px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);transition:.18s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 6px 20px rgba(124,92,255,.28)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--grad);border:none;box-shadow:0 6px 24px rgba(200,60,180,.4)}
+.btn.primary:hover{box-shadow:0 10px 32px rgba(200,60,180,.6)}
+.btn.big{padding:16px 28px;font-size:16px;border-radius:16px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);box-shadow:none;background:var(--sf)}
+.btn.soft{background:rgba(139,123,255,.12);border-color:var(--line2)}
+.btn.danger{background:rgba(255,77,94,.12);border-color:rgba(255,77,94,.45);color:var(--red)}
+.btn.jade{background:rgba(60,230,166,.12);border-color:rgba(60,230,166,.45);color:var(--jade)}
+.btn.amber{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.5);color:var(--amber)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:11px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:800;border:1px solid var(--line);background:var(--sf2);color:var(--muted)}
+.chip .cdot{width:8px;height:8px;border-radius:50%}
+.badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:7px;letter-spacing:.03em}
+.b-new{background:rgba(138,130,173,.15);color:var(--dim)}
+.b-learn{background:rgba(255,176,32,.14);color:var(--amber)}
+.b-known{background:rgba(60,230,166,.14);color:var(--jade)}
+.kr{font-family:var(--kr)}
+.rom{color:var(--cyan);font-size:13.5px;font-weight:600;letter-spacing:.02em}
+.ticks{display:flex;gap:3px}
+.ticks i{width:12px;height:5px;border-radius:3px;background:var(--sf3)}
+.ticks i.f{background:var(--grad2);box-shadow:0 0 6px rgba(62,224,255,.5)}
+.empty{padding:44px 24px;text-align:center;border:1px dashed var(--line2);border-radius:var(--rad);position:relative;overflow:hidden}
+.empty .ghost{position:absolute;right:-8px;bottom:-30px;font:900 110px var(--kr);color:rgba(139,123,255,.06);pointer-events:none}
+.empty .ic{width:38px;height:38px;color:var(--vio);margin-bottom:10px}
+.kbd{font:700 11px monospace;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--dim);background:var(--sf)}
+.sect{scroll-margin-top:calc(var(--tb) + 20px)}
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;height:44px}
+.wave i{width:4px;height:6px;border-radius:3px;background:var(--vio);opacity:.45;transition:.3s}
+.wave.live i{opacity:1;animation:wob .8s ease-in-out infinite alternate;animation-delay:var(--d)}
+.wave.listen i{background:var(--mag)!important;box-shadow:0 0 8px rgba(255,77,157,.6)}
+@keyframes wob{from{height:6px}to{height:var(--h)}}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin-top:18px}
+.heroL{padding:34px 32px;overflow:hidden;background:linear-gradient(150deg,#241a52 0%,#1a1433 45%,#2a1440 100%);border:1px solid var(--line2)}
+.heroL .ghost{position:absolute;right:-14px;top:-34px;font:900 150px var(--kr);color:rgba(139,123,255,.07);pointer-events:none;line-height:1}
+.heroL h1{margin:12px 0 10px}
+.heroL h1 em{font-style:normal;background:var(--grad2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroL .sub{max-width:440px}
+.ctaRow{display:flex;align-items:center;gap:14px;margin-top:24px;flex-wrap:wrap}
+.ctaMeta{font-size:12.5px;color:var(--dim);font-weight:700}
+.heroWave{margin-top:26px;justify-content:flex-start;opacity:.85}
+.heroR{display:flex;flex-direction:column;gap:14px}
+.ringCard{display:flex;gap:18px;align-items:center;flex:1}
+.ringWrap{position:relative;flex:none}
+.ringWrap .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringWrap .rc b{font:800 22px var(--disp)}
+.ringWrap .rc span{font-size:10px;color:var(--dim);font-weight:700}
+.planList{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.planRow{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:var(--muted)}
+.planRow .pcheck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;flex:none}
+.planRow.done{color:var(--jade)}
+.planRow.done .pcheck{border-color:var(--jade);background:rgba(60,230,166,.15)}
+.planRow .pcheck .ic{width:12px;height:12px}
+.streakMini{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.streakMini .fl{display:flex;align-items:center;gap:8px;color:var(--amber);font-weight:800}
+.weekDots{display:flex;gap:5px}
+.weekDots i{width:13px;height:13px;border-radius:4px;background:var(--sf3)}
+.weekDots i.d{background:var(--grad);box-shadow:0 0 8px rgba(200,60,180,.5)}
+.weekDots i.t{outline:2px solid var(--cyan);outline-offset:1px}
+.dayWords{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.wcard{padding:20px;cursor:pointer;transition:.22s;border-top:3px solid var(--cc,var(--vio))}
+.wcard:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 12px 34px rgba(20,10,50,.6),0 0 0 1px var(--cc)}
+.wcard .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.wcard .rank{font:700 11px var(--disp);color:var(--dim)}
+.wcard .big{font:900 40px/1.15 var(--kr);margin:2px 0}
+.wcard .ru{color:var(--muted);font-weight:700;font-size:14px;margin:4px 0 14px;min-height:22px}
+.wcard .foot{display:flex;justify-content:space-between;align-items:center}
+.playBtn{width:38px;height:38px;border-radius:50%;background:rgba(62,224,255,.12);border:1px solid rgba(62,224,255,.4);color:var(--cyan);display:flex;align-items:center;justify-content:center;transition:.2s}
+.playBtn:hover{background:rgba(62,224,255,.25);box-shadow:0 0 16px rgba(62,224,255,.4);transform:scale(1.08)}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.mcard{padding:22px}
+.mcard .mnum{font:900 13px var(--disp);color:var(--mc);letter-spacing:.1em}
+.mcard .mic2{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:12px 0;background:color-mix(in srgb,var(--mc) 14%,transparent);border:1px solid color-mix(in srgb,var(--mc) 45%,transparent);color:var(--mc)}
+.mcard p{color:var(--muted);font-size:13.5px;margin-top:7px}
+.engine{margin-top:22px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.engine .erow{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:var(--muted)}
+.edot{width:9px;height:9px;border-radius:50%}
+.edot.ok{background:var(--jade);box-shadow:0 0 9px var(--jade)}
+.edot.warn{background:var(--amber);box-shadow:0 0 9px var(--amber)}
+.edot.bad{background:var(--red);box-shadow:0 0 9px var(--red)}
+.catTeaser{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.catChip{cursor:pointer;transition:.18s}
+.catChip:hover{transform:translateY(-2px);border-color:var(--cc);color:var(--ink);box-shadow:0 4px 14px color-mix(in srgb,var(--cc) 30%,transparent)}
+.secHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:34px 0 14px;flex-wrap:wrap}
+.warnBanner{margin-top:16px;padding:16px 18px;border-radius:16px;border:1px solid rgba(255,176,32,.5);background:linear-gradient(135deg,rgba(255,176,32,.1),rgba(255,77,94,.06));display:flex;gap:13px;align-items:flex-start;flex-wrap:wrap}
+.warnBanner .ic{color:var(--amber);flex:none;margin-top:2px}
+.warnBanner .wbTxt{flex:1;min-width:220px;font-size:13.5px;color:var(--muted)}
+.warnBanner .wbTxt b{color:var(--ink)}
+.warnBanner .wbBtns{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.modeGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+.modeCard{padding:24px;border-left:4px solid var(--mc);display:flex;flex-direction:column;gap:8px}
+.modeCard .mtop{display:flex;align-items:center;justify-content:space-between}
+.modeCard .mcount{font:900 34px var(--disp);color:var(--mc)}
+.modeCard .mic2{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--mc) 13%,transparent);color:var(--mc);border:1px solid color-mix(in srgb,var(--mc) 40%,transparent)}
+.modeCard p{color:var(--muted);font-size:13px;flex:1}
+.dueChips{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.dueChip{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:var(--sf);border:1px solid var(--line);cursor:pointer;transition:.18s}
+.dueChip:hover{border-color:var(--line2);transform:translateY(-2px)}
+.dueChip .kr{font-weight:700;font-size:16px}
+.dueChip .ic{width:15px;height:15px;color:var(--cyan)}
+.srsNote{margin-top:22px;padding:15px 18px;border-radius:14px;background:rgba(77,124,255,.08);border:1px solid rgba(77,124,255,.3);color:var(--muted);font-size:13px;display:flex;gap:11px;align-items:flex-start}
+.srsNote .ic{color:var(--blue);flex:none;margin-top:1px}
+.libControls{display:flex;gap:11px;flex-wrap:wrap;margin:18px 0 8px;align-items:center}
+.searchBox{flex:1;min-width:210px;position:relative}
+.searchBox .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--dim)}
+.searchBox input{width:100%;padding:11px 14px 11px 40px;border-radius:13px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:600;outline:none;transition:.2s}
+.searchBox input:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(139,123,255,.18)}
+select{appearance:none;-webkit-appearance:none;padding:11px 36px 11px 14px;border-radius:13px;border:1px solid var(--line);background:var(--sf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b7bff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center;font-weight:700;font-size:13.5px;outline:none;cursor:pointer;color:var(--ink)}
+select:focus{border-color:var(--vio)}
+select option{background:var(--sf);color:var(--ink)}
+#libCount{font-size:13px;color:var(--dim);font-weight:700;margin:6px 2px 10px}
+.wrow{display:grid;grid-template-columns:46px minmax(120px,1.1fr) minmax(90px,.9fr) minmax(140px,1.4fr) 14px 76px 40px;gap:12px;align-items:center;padding:11px 16px;border-radius:13px;border:1px solid transparent;cursor:pointer;transition:.15s}
+.wrow:hover{background:var(--sf);border-color:var(--line)}
+.wrow .rk{font:700 11.5px var(--disp);color:var(--dim)}
+.wrow .wk{font:700 19px var(--kr)}
+.wrow .wr{color:var(--cyan);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .wt{color:var(--muted);font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .cd{width:9px;height:9px;border-radius:50%;background:var(--cc)}
+.wrow .pb{width:32px;height:32px;border-radius:50%;color:var(--cyan);display:flex;align-items:center;justify-content:center;border:1px solid transparent}
+.wrow .pb:hover{background:rgba(62,224,255,.14);border-color:rgba(62,224,255,.4)}
+.wrow .pb .ic{width:16px;height:16px}
+#libMore{display:block;margin:18px auto 0}
+.sesWrap{max-width:660px;margin:0 auto}
+.sesBar{position:sticky;top:var(--tb);z-index:20;background:rgba(14,10,28,.9);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:18px}
+.sesBar .r1{display:flex;align-items:center;gap:12px}
+.sesBar .stitle{font:700 13px var(--disp);display:flex;align-items:center;gap:8px;min-width:0}
+.sesBar .stitle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:5px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--sf3)}
+.dots i.done{background:var(--jade)}
+.dots i.cur{background:var(--mag);box-shadow:0 0 8px var(--mag);animation:pulseB 1.4s infinite}
+#comboChip{font:800 12px var(--disp);color:var(--amber);padding:3px 10px;border-radius:99px;border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.1);animation:pflash .4s}
+.sesXp{font:800 12px var(--disp);color:var(--cyan)}
+.pbar{height:5px;border-radius:4px;background:var(--sf3);margin-top:11px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:4px;background:var(--grad2);transition:width .4s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 10px rgba(62,224,255,.5)}
+.sesCard{padding:30px 28px;min-height:400px;display:flex;flex-direction:column}
+.stageIntro{text-align:center;padding:30px 10px;margin:auto 0}
+.stageIntro .bigIc{width:76px;height:76px;border-radius:24px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--mc) 14%,transparent);border:1px solid color-mix(in srgb,var(--mc) 45%,transparent);color:var(--mc);box-shadow:0 0 34px color-mix(in srgb,var(--mc) 25%,transparent)}
+.stageIntro .bigIc .ic{width:34px;height:34px}
+.stageIntro h2{font-size:24px;margin-bottom:10px}
+.stageIntro p{color:var(--muted);max-width:400px;margin:0 auto 22px}
+.fmtBadge{display:inline-flex;align-items:center;gap:7px;font:700 11px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--fc);padding:5px 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--fc) 45%,transparent);background:color-mix(in srgb,var(--fc) 10%,transparent);margin-bottom:16px}
+.sylRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.syl{font:900 clamp(46px,9vw,74px)/1.15 var(--kr);padding:6px 14px;border-radius:18px;background:var(--sf2);border:1px solid var(--line);cursor:pointer;transition:.18s;position:relative}
+.syl:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-3px);box-shadow:0 8px 22px rgba(62,224,255,.2)}
+.syl.pop{animation:sylpop .5s}
+@keyframes sylpop{30%{transform:scale(1.12);border-color:var(--cyan);color:var(--cyan)}}
+.syl.sp{width:16px;background:none;border:none;pointer-events:none}
+.learnMeta{text-align:center;margin-bottom:8px}
+.learnMeta .rom{font-size:16px}
+.learnMeta .ru{font:800 22px 'Manrope';margin-top:4px}
+.learnMeta .chips{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.vc{margin-top:14px;border-top:1px dashed var(--line2);padding-top:14px}
+.vcActions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.vcActions .btn{padding:11px 15px;font-size:13.5px}
+#micBtn.listening{background:rgba(255,77,94,.16);border-color:var(--red);color:var(--red);animation:micPulse 1.2s infinite}
+@keyframes micPulse{50%{box-shadow:0 0 0 7px rgba(255,77,94,.12)}}
+#recBtn.recording{background:rgba(255,77,94,.16);border-color:var(--red);color:var(--red)}
+.vcStatus{text-align:center;margin-top:13px;font-size:13.5px;color:var(--muted);min-height:22px;font-weight:600}
+.vcStatus .interim{color:var(--mag);font-family:var(--kr);font-size:17px}
+.vcStatus .btn{margin-top:8px}
+.vcResult{margin-top:12px;padding:15px;border-radius:14px;text-align:center;border:1px solid var(--line);background:var(--sf2);animation:rise .35s both}
+.vcResult.perfect{border-color:rgba(60,230,166,.5);background:rgba(60,230,166,.08)}
+.vcResult.good{border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.07)}
+.vcResult.miss{border-color:rgba(255,77,94,.5);background:rgba(255,77,94,.07)}
+.vcResult .verdict{font:800 16px 'Manrope';display:flex;align-items:center;justify-content:center;gap:8px}
+.vcResult.perfect .verdict{color:var(--jade)}.vcResult.good .verdict{color:var(--amber)}.vcResult.miss .verdict{color:var(--red)}
+.vcResult .recTxt{font:700 21px var(--kr);margin:7px 0 2px}
+.vcResult .recTxt .hit{color:var(--jade)}
+.vcResult .pct{font:800 12px var(--disp);color:var(--dim)}
+.vcSelf{margin-top:13px;text-align:center;font-size:12.5px;color:var(--dim);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vcSelf.shake{animation:shake .5s}
+.sesFoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:20px}
+.quizPrompt{text-align:center;margin-bottom:18px}
+.quizPrompt .bigKr{font:900 clamp(44px,8vw,64px)/1.2 var(--kr);cursor:pointer;transition:.2s}
+.quizPrompt .bigKr:hover{color:var(--cyan)}
+.quizPrompt .bigRu{font:800 clamp(24px,4.5vw,32px)/1.25 'Manrope';margin:6px 0}
+.quizPrompt .hint{color:var(--dim);font-size:13px;font-weight:600;margin-top:6px}
+.listenBtn{width:96px;height:96px;border-radius:50%;margin:8px auto;background:radial-gradient(circle at 32% 30%,#31255e,#1a1433);border:2px solid rgba(62,224,255,.5);color:var(--cyan);display:flex;align-items:center;justify-content:center;transition:.2s;box-shadow:0 0 30px rgba(62,224,255,.18)}
+.listenBtn:hover{transform:scale(1.06);box-shadow:0 0 44px rgba(62,224,255,.4)}
+.listenBtn .ic{width:38px;height:38px}
+.optGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:8px}
+.opt{padding:16px 14px;border-radius:15px;border:1px solid var(--line);background:var(--sf2);font-weight:700;font-size:15px;transition:.16s;position:relative;text-align:center;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.opt .okr{font:700 21px var(--kr)}
+.opt .orom{font-size:11.5px;color:var(--cyan);font-weight:600}
+.opt:hover{border-color:var(--vio);transform:translateY(-2px);box-shadow:0 6px 18px rgba(124,92,255,.25)}
+.opt .num{position:absolute;top:7px;left:9px;font:700 10px var(--disp);color:var(--dim)}
+.opt.correct{border-color:var(--jade);background:rgba(60,230,166,.13);color:var(--jade);animation:okPop .45s}
+.opt.correct .orom{color:var(--jade)}
+@keyframes okPop{35%{transform:scale(1.05)}}
+.opt.wrong{border-color:var(--red);background:rgba(255,77,94,.12);color:var(--red);animation:shake .45s}
+.opt.dim{opacity:.4;pointer-events:none}
+.opt:disabled{cursor:default}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.verdictLine{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;font-weight:800;font-size:15px;animation:rise .3s both;flex-wrap:wrap}
+.verdictLine.ok{color:var(--jade)}.verdictLine.bad{color:var(--red)}
+.verdictLine .kr{font-size:19px}
+.autoNext{height:3px;border-radius:3px;background:var(--sf3);margin-top:12px;overflow:hidden}
+.autoNext i{display:block;height:100%;background:var(--jade);animation:autobar .95s linear forwards}
+@keyframes autobar{from{width:0}to{width:100%}}
+.buildSlots{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.slot{width:60px;height:66px;border-radius:14px;border:2px dashed var(--line2);display:flex;align-items:center;justify-content:center;font:900 30px var(--kr);cursor:pointer;transition:.15s;background:rgba(139,123,255,.04)}
+.slot.filled{border-style:solid;border-color:var(--vio);background:var(--sf2)}
+.slot.ok{border-color:var(--jade);color:var(--jade);background:rgba(60,230,166,.1)}
+.slot.bad{border-color:var(--red);color:var(--red);animation:shake .4s}
+.buildTray{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.tile{width:58px;height:62px;border-radius:14px;background:var(--sf3);border:1px solid var(--line2);font:900 28px var(--kr);display:flex;align-items:center;justify-content:center;transition:.15s;box-shadow:0 4px 0 rgba(20,12,45,.9)}
+.tile:hover{transform:translateY(-3px);border-color:var(--cyan);color:var(--cyan)}
+.tile:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(20,12,45,.9)}
+.tile.used{opacity:.18;pointer-events:none;transform:scale(.9)}
+.results{text-align:center;padding:12px 0}
+.results h2{font-size:26px;margin:16px 0 4px}
+.results .krTitle{font:900 30px var(--kr);background:var(--grad2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.resGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:22px 0}
+.resStat{padding:14px 8px;border-radius:14px;background:var(--sf2);border:1px solid var(--line)}
+.resStat b{font:800 21px var(--disp);display:block;color:var(--rc,var(--ink))}
+.resStat span{font-size:11px;color:var(--dim);font-weight:700}
+.resWords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 20px}
+.streakBanner{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:99px;border:1px solid rgba(255,176,32,.5);background:rgba(255,176,32,.09);color:var(--amber);font-weight:800;margin-bottom:18px}
+.streakBanner .ic{animation:flick 1.4s infinite}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.bigFlame{display:flex;align-items:center;gap:16px}
+.bigFlame .fic{width:64px;height:64px;border-radius:20px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.4);display:flex;align-items:center;justify-content:center;color:var(--amber)}
+.bigFlame .fic .ic{width:32px;height:32px;animation:flick 1.6s infinite}
+.bigFlame b{font:900 36px var(--disp);color:var(--amber);display:block;line-height:1}
+.bigFlame span{font-size:12px;color:var(--dim);font-weight:700}
+.heat{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;gap:4px;margin-top:14px;overflow-x:auto;padding-bottom:6px}
+.heat i{width:15px;height:15px;border-radius:4px;background:var(--sf3)}
+.heat i.l1{background:#3d2f7a}.heat i.l2{background:#6a4fd0}.heat i.l3{background:#a04ee0}.heat i.l4{background:#ff4d9d;box-shadow:0 0 7px rgba(255,77,157,.6)}
+.heat i.today{outline:2px solid var(--cyan);outline-offset:1px}
+.heatLegend{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);margin-top:8px;font-weight:700}
+.heatLegend i{width:12px;height:12px;border-radius:3px}
+.catBars{display:flex;flex-direction:column;gap:11px;margin-top:14px}
+.catBar{display:grid;grid-template-columns:170px 1fr 62px;gap:12px;align-items:center;font-size:13px;font-weight:700}
+.catBar .nm{display:flex;align-items:center;gap:8px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.catBar .tr{height:9px;border-radius:6px;background:var(--sf3);overflow:hidden}
+.catBar .tr i{display:block;height:100%;border-radius:6px;background:var(--cc);box-shadow:0 0 8px var(--cc);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.catBar .vl{color:var(--dim);font-size:12px;text-align:right}
+.weekBars{display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:16px;padding:0 4px}
+.wbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wbar .col{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:var(--grad);min-height:4px;box-shadow:0 0 12px rgba(200,60,180,.3);position:relative;transition:height .8s cubic-bezier(.2,.7,.2,1)}
+.wbar .col b{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:700 10.5px var(--disp);color:var(--cyan)}
+.wbar span{font-size:11px;color:var(--dim);font-weight:700}
+.hardRow{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:12px;background:var(--sf2);border:1px solid var(--line);margin-top:9px}
+.hardRow .kr{font-weight:700;font-size:17px}
+.hardRow .acc{margin-left:auto;font:800 13px var(--disp);color:var(--red)}
+.achGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ach{padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--sf2);display:flex;gap:12px;align-items:center;opacity:.45}
+.ach.got{opacity:1;border-color:rgba(255,176,32,.45);background:linear-gradient(135deg,rgba(255,176,32,.09),var(--sf2))}
+.ach .aic{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--sf3);color:var(--dim)}
+.ach.got .aic{background:rgba(255,176,32,.15);color:var(--amber);box-shadow:0 0 14px rgba(255,176,32,.3)}
+.ach b{font-size:13px;display:block}
+.ach span{font-size:11.5px;color:var(--dim)}
+.donutWrap{display:flex;align-items:center;gap:18px}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:7px}
+.scrim{position:fixed;inset:0;background:rgba(6,4,16,.66);backdrop-filter:blur(4px);z-index:60;opacity:0;pointer-events:none;transition:.25s}
+.scrim.show{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:430px;max-width:100vw;z-index:61;background:linear-gradient(170deg,#201848,#141026);border-left:1px solid var(--line2);transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:26px 24px 40px}
+#drawer.show{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.drHead{display:flex;align-items:center;gap:9px;margin-bottom:16px;flex-wrap:wrap}
+.drHead .icbtn{margin-left:auto}
+.drWord{font:900 58px/1.15 var(--kr);margin:4px 0}
+.drRu{font:800 20px 'Manrope';margin:6px 0 2px}
+.homoNote{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(227,91,255,.08);border:1px solid rgba(227,91,255,.35);font-size:12.5px;color:var(--muted);display:flex;gap:9px}
+.homoNote .ic{color:var(--orchid);flex:none;width:17px;height:17px;margin-top:1px}
+.drStats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.drStat{padding:11px 13px;border-radius:12px;background:var(--sf2);border:1px solid var(--line)}
+.drStat span{font-size:10.5px;color:var(--dim);font-weight:800;text-transform:uppercase;letter-spacing:.06em;display:block}
+.drStat b{font-size:14.5px}
+.drFoot{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+#modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.96);z-index:62;width:580px;max-width:calc(100vw - 28px);max-height:calc(100vh - 60px);overflow-y:auto;background:linear-gradient(170deg,#221a4c,#141026);border:1px solid var(--line2);border-radius:22px;padding:26px;opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.8,.2,1)}
+#modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.mHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+.setSect{border-top:1px dashed var(--line2);padding:16px 0}
+.setSect:first-of-type{border-top:none;padding-top:0}
+.setSect h3{margin-bottom:12px;display:flex;align-items:center;gap:9px;color:var(--vio)}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:11px 0;font-size:14px;font-weight:700;flex-wrap:wrap}
+.setRow .lbl small{display:block;color:var(--dim);font-weight:600;font-size:12px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:36px;height:36px;border-radius:11px;border:1px solid var(--line2);background:var(--sf2);display:flex;align-items:center;justify-content:center;transition:.15s}
+.stepper button:hover{border-color:var(--vio);color:var(--vio)}
+.stepper b{font:800 20px var(--disp);min-width:34px;text-align:center;color:var(--cyan)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--vio),var(--mag));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;border:4px solid var(--vio2);box-shadow:0 0 10px rgba(139,123,255,.7);cursor:grab}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid var(--vio2);cursor:grab}
+.switch{position:relative;width:48px;height:27px;flex:none;cursor:pointer}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch i{position:absolute;inset:0;border-radius:99px;background:var(--sf3);border:1px solid var(--line2);transition:.2s}
+.switch i::after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:var(--dim);transition:.2s}
+.switch input:checked+i{background:rgba(60,230,166,.2);border-color:var(--jade)}
+.switch input:checked+i::after{left:24px;background:var(--jade);box-shadow:0 0 10px rgba(60,230,166,.7)}
+.diagRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:700;color:var(--muted)}
+.diagRow:last-of-type{border-bottom:none}
+.diagRow b{font-size:13px;text-align:right}
+.diagRow b.ok{color:var(--jade)}.diagRow b.bad{color:var(--red)}.diagRow b.warn{color:var(--amber)}
+#micTestRes{margin-top:12px;font-size:13.5px;font-weight:700;color:var(--muted);min-height:20px}
+#micTestRes.ok{color:var(--jade)}#micTestRes.bad{color:var(--red)}
+.steps{list-style:none;counter-reset:st;margin:6px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 14px 40px;font-size:13.5px;color:var(--muted)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;background:var(--grad);color:#fff;font:800 13px var(--disp);display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(200,60,180,.4)}
+.steps li b{color:var(--ink)}
+.steps li::after{content:'';position:absolute;left:13px;top:30px;bottom:2px;width:1px;background:var(--line2)}
+.steps li:last-child::after{display:none}
+.codeBox{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0e0a20;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:600 12.5px monospace;color:var(--cyan);margin:7px 0;overflow-x:auto}
+.codeBox button{color:var(--vio);flex:none;display:flex;align-items:center}
+.codeBox button:hover{color:var(--mag)}
+.pathNote{margin-top:10px;padding:10px 13px;border-radius:11px;background:rgba(77,124,255,.08);border:1px solid rgba(77,124,255,.3);font-size:12.5px;color:var(--muted)}
+.pathNote b{color:var(--cyan)}
+.pathNote.hot{background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.4)}
+.pathNote.hot b{color:var(--amber)}
+details.pathFold{border:1px dashed var(--line2);border-radius:14px;margin-top:14px}
+details.pathFold summary{list-style:none;cursor:pointer;padding:14px 16px;font:700 13.5px var(--disp);color:var(--dim);display:flex;align-items:center;gap:9px}
+details.pathFold summary::-webkit-details-marker{display:none}
+details.pathFold summary .chev{margin-left:auto;transition:.2s}
+details.pathFold[open] summary{color:var(--amber)}
+details.pathFold[open] summary .chev{transform:rotate(90deg)}
+details.pathFold .foldBody{padding:0 16px 16px}
+.mockGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mockCard{background:#f7efe7;border-radius:14px;padding:12px;color:#4a3f33}
+.mockCard h4{font:800 10.5px 'Manrope';letter-spacing:.08em;text-transform:uppercase;color:#8a7a66;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.mockCard h4 .st{width:8px;height:8px;border-radius:50%}
+.mockSite{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:6px;box-shadow:0 1px 3px rgba(90,70,40,.12)}
+.mockSite .fav{width:18px;height:18px;border-radius:50%;background:var(--grad);flex:none}
+.mockSite .fav.grey{background:#c9bba8}
+.mockEmpty{font-size:12px;color:#a08d76;font-style:italic;padding:8px 2px}
+.ghGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ghField label{display:block;font:800 10.5px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.ghField input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:#0e0a20;color:var(--cyan);font:700 13.5px monospace;outline:none}
+.ghField input:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(139,123,255,.18)}
+.ghLinks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ghLinkRow{display:flex;gap:8px;align-items:stretch}
+.ghLinkRow .btn{flex:1;justify-content:flex-start;overflow:hidden}
+.ghLinkRow .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghCopy{width:42px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid var(--line2);background:var(--sf2);color:var(--vio)}
+.ghCopy:hover{color:var(--mag);border-color:var(--mag)}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;flex-direction:column;gap:10px;max-width:min(380px,calc(100vw - 32px))}
+.toast{display:flex;align-items:center;gap:11px;padding:13px 16px;border-radius:15px;background:linear-gradient(150deg,#2a2058,#1a1433);border:1px solid var(--line2);box-shadow:0 12px 34px rgba(0,0,0,.5);font-weight:700;font-size:13.5px;animation:toastIn .35s cubic-bezier(.2,.8,.2,1)}
+.toast.out{animation:toastOut .3s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(14px)}}
+.toast .ic{flex:none}
+.toast.success .ic{color:var(--jade)}.toast.info .ic{color:var(--cyan)}.toast.warn .ic{color:var(--amber)}.toast.danger .ic{color:var(--red)}.toast.trophy .ic{color:var(--amber)}
+.toast button{margin-left:auto;color:var(--cyan);font-weight:800;font-size:13px;padding:5px 10px;border-radius:9px;border:1px solid rgba(62,224,255,.4);flex:none}
+.floatxp{position:fixed;z-index:90;font:800 15px var(--disp);color:var(--cyan);text-shadow:0 0 12px rgba(62,224,255,.8);pointer-events:none;animation:floatUp 1.1s ease-out forwards}
+@keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-56px)}}
+#confetti{position:fixed;inset:0;z-index:85;pointer-events:none}
+.hintRow{display:flex;gap:14px;justify-content:center;margin-top:16px;font-size:11.5px;color:var(--dim);flex-wrap:wrap}
+@media(max-width:1023px){
+  #sidenav{display:none}
+  main{margin-left:0;padding:calc(var(--tb) + 18px) 16px 100px}
+  #tabbar{display:block}
+  .hero{grid-template-columns:1fr}
+  .statGrid{grid-template-columns:1fr 1fr}
+  #toasts{bottom:82px}
+}
+@media(max-width:680px){
+  :root{--tb:56px}
+  #topbar{padding:0 12px;gap:8px}
+  .brand b{font-size:16px}
+  #lvlChip{display:none}
+  .pill{padding:5px 10px;font-size:12.5px}
+  .dayWords{grid-template-columns:1fr}
+  .method{grid-template-columns:1fr}
+  .modeGrid{grid-template-columns:1fr}
+  .resGrid{grid-template-columns:1fr 1fr}
+  .statGrid{grid-template-columns:1fr}
+  .achGrid{grid-template-columns:1fr 1fr}
+  .optGrid{grid-template-columns:1fr}
+  .wrow{grid-template-columns:minmax(90px,1fr) minmax(110px,1.3fr) 62px 36px;gap:9px}
+  .wrow .rk,.wrow .wr,.wrow .cd{display:none}
+  .sesCard{padding:22px 16px}
+  .heroL{padding:26px 20px}
+  .catBar{grid-template-columns:120px 1fr 52px}
+  .sesBar .stitle span{max-width:120px}
+  .dots i{width:7px;height:7px}
+  #modal{padding:20px 16px}
+  .mockGrid,.ghGrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<canvas id="ambient"></canvas>
+<div class="aurora au1"></div><div class="aurora au2"></div><div class="aurora au3"></div>
+<div class="grain"></div>
+
+<header id="topbar">
+  <div class="brand" data-action="nav" data-view="today" role="button" aria-label="На главную">
+    <svg class="mark" viewBox="0 0 24 24" style="transform:rotate(-18deg)"><path d="M2 12a10 10 0 0 1 20 0a5 5 0 0 1-10 0a5 5 0 0 0-10 0z" fill="#ff4d5e"/><path d="M2 12a10 10 0 0 0 20 0a5 5 0 0 0-10 0a5 5 0 0 1-10 0z" fill="#3ee0ff"/></svg>
+    <b>SORI</b><span class="krchip kr">소리</span>
+  </div>
+  <div class="tspace"></div>
+  <div class="pill streak" id="streakPill" title="Дней подряд"></div>
+  <div class="pill xp" id="xpPill" title="Опыт"></div>
+  <span id="lvlChip"></span>
+  <button class="icbtn" id="soundBtn" data-action="sound-toggle" aria-label="Звук"></button>
+  <button class="icbtn" id="micHelpBtn" data-action="mic-help" aria-label="Микрофон: диагностика и включение" title="Микрофон: диагностика и включение"></button>
+  <button class="icbtn" data-action="open-settings" aria-label="Настройки" id="settingsBtn"></button>
+</header>
+
+<nav id="sidenav"></nav>
+<main><div class="wrap" id="view"></div></main>
+<nav id="tabbar"><div class="tabs" id="tabs"></div></nav>
+
+<div class="scrim" id="drawerScrim" data-action="close-drawer"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="Карточка слова"><div id="drawerBody"></div></aside>
+<div class="scrim" id="modalScrim" data-action="close-modal"></div>
+<div id="modal" role="dialog" aria-modal="true"><div id="modalBody"></div></div>
+<div id="toasts" aria-live="polite"></div>
+<canvas id="confetti"></canvas>
+<noscript><div style="position:fixed;inset:0;background:#0c0918;color:#f5f1ff;display:flex;align-items:center;justify-content:center;z-index:999;padding:30px;text-align:center">Для работы тренажёра включите JavaScript 🎙</div></noscript>
+
+<script>
+'use strict';
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>dstr(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dstr(d)};
+const diffDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RU_DAYS=['вс','пн','вт','ср','чт','пт','сб'];
+const fmtDate=s=>{const d=new Date(s+'T12:00:00');return d.getDate()+' '+['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][d.getMonth()]};
+
+/* ================= ICONS ================= */
+const IC={
+volume:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+volumeX:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+mic:'<path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/>',
+flame:'<path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3.5-6.5C11 5 12 4 12 2z"/><path d="M12 12c-1 1-1.5 2-1.5 3a1.5 1.5 0 0 0 3 0c0-1-.5-2-1.5-3z"/>',
+bolt:'<path d="M13 2 3 14h7l-1 8 11-12h-7l1-8z"/>',
+book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+layers:'<path d="m12 2-10 5 10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
+chart:'<path d="M3 3v18h18"/><path d="M8 17V9"/><path d="M13 17V5"/><path d="M18 17v-7"/>',
+sliders:'<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
+x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+arrowR:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+chevR:'<path d="m9 18 6-6-6-6"/>',
+shuffle:'<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
+trophy:'<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 4H4v2a3 3 0 0 0 3 3"/><path d="M17 4h3v2a3 3 0 0 1-3 3"/>',
+calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+minus:'<path d="M5 12h14"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+refresh:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+record:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>',
+stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+headphones:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5z"/>',
+sparkles:'<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15z"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+alert:'<path d="M12 2 1 21h22L12 2z"/><path d="M12 9v5"/><path d="M12 18h.01"/>',
+play:'<path d="M7 4v16l13-8z"/>',
+coffee:'<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/>',
+home:'<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+leaf:'<path d="M6 21c-1-6 1-13 12-16 1 8-2 14-9 15-1 0-2 .5-3 1z"/><path d="M6 21C7 15 10 10 15 7"/>',
+activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+shield:'<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+terminal:'<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+external:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/>'
+};
+const icon=(n,st='')=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${st?`style="${st}"`:''} aria-hidden="true">${IC[n]||IC.info}</svg>`;
+
+/* ================= DATA: 1000 WORDS ================= */
+const CATS=[
+ {name:'Основы',icon:'sparkles',color:'#8b7bff'},
+ {name:'Люди',icon:'heart',color:'#ff4d9d'},
+ {name:'Время и числа',icon:'clock',color:'#4d7cff'},
+ {name:'Глаголы',icon:'bolt',color:'#3ee0ff'},
+ {name:'Прилагательные',icon:'star',color:'#3ce6a6'},
+ {name:'Еда',icon:'coffee',color:'#ffb020'},
+ {name:'Дом и вещи',icon:'home',color:'#ff7a59'},
+ {name:'Город и поездки',icon:'pin',color:'#e35bff'},
+ {name:'Природа',icon:'leaf',color:'#9fe04d'},
+ {name:'Тело и здоровье',icon:'activity',color:'#ff4d5e'}
+];
+const RAW=[
+[
+'나:я|너:ты|우리:мы|사람:человек|이름:имя|네:да|아니요:нет|안녕하세요:здравствуйте|감사합니다:спасибо|사랑:любовь',
+'저:я (вежливо)|그:тот/он|이것:это (вещь)|여기:здесь|거기:там|저기:вон там|무엇:что|누구:кто|어디:где|언제:когда',
+'왜:почему|어떻게:как|얼마나:насколько|무슨:какой|여러:несколько/разные|모든:все/каждый|다른:другой|같은:такой же|어떤:какой-то|서로:друг друга',
+'다시:снова|아주:очень|정말:правда/очень|너무:слишком|조금:немного|많이:много|더:больше/ещё|덜:меньше|그냥:просто так|함께:вместе',
+'혼자:в одиночку|모두:все|다:всё|지금:сейчас|나중에:позже|먼저:сначала|벌써:уже|아직:ещё (не)|항상:всегда|가끔:иногда',
+'자주:часто|보통:обычно|아마:наверное|물론:конечно|혹시:вдруг/случайно|만약:если|그리고:и|하지만:но|그래서:поэтому|그러면:тогда',
+'또는:или|그런데:однако/кстати|그래도:тем не менее|그러니까:значит|예를 들면:например|즉:то есть|특히:особенно|미리:заранее|가장:самый|매우:весьма',
+'빨리:быстро|천천히:медленно|잘:хорошо|일찍:рано|늦게:поздно|갑자기:вдруг|조용히:тихо|열심히:усердно|같이:вместе (разг.)|반드시:обязательно',
+'예:да (вежливо)|아니:нет (разг.)|괜찮아요:ничего страшного|죄송합니다:извините|안녕:привет/пока|반갑습니다:приятно познакомиться|실례합니다:извините (обращаясь)|여보세요:алло|잘했어요:молодец/отлично|축하합니다:поздравляю',
+'잠깐:на минутку|절대로:ни в коем случае|거의:почти|대략:примерно|바로:прямо/сразу|꼭:обязательно/крепко|좀:немножко (просьба)|이미:уже|오히려:наоборот|심지어:даже'
+],
+[
+'가족:семья|부모님:родители|아버지:отец|어머니:мать|아빠:папа|엄마:мама|형:старший брат (у мужчины)|오빠:старший брат (у женщины)|누나:старшая сестра (у мужчины)|언니:старшая сестра (у женщины)',
+'동생:младший брат/сестра|남동생:младший брат|여동생:младшая сестра|할아버지:дедушка|할머니:бабушка|아들:сын|딸:дочь|남편:муж|아내:жена|아이:ребёнок',
+'아기:малыш|친구:друг|선배:старший (по опыту)|후배:младший (по опыту)|선생님:учитель|학생:ученик|어른:взрослый|남자:мужчина|여자:женщина|아저씨:дядя (мужчина средних лет)',
+'아줌마:тётя (женщина средних лет)|아가씨:девушка|손님:гость|이웃:сосед|사장:директор|직원:сотрудник|의사:врач|간호사:медсестра|경찰:полицейский|군인:военный',
+'요리사:повар|가수:певец|배우:актёр|작가:писатель|기자:журналист|변호사:адвокат|교수:профессор|과학자:учёный|기술자:инженер|농부:фермер',
+'어부:рыбак|운전기사:водитель|점원:продавец|은행원:банковский служащий|공무원:госслужащий|대통령:президент|왕:король|왕비:королева|영웅:герой|적:враг',
+'팀:команда|모임:встреча/собрание|회원:член (клуба)|팬:фанат|동료:коллега|상사:начальник|고객:клиент|커플:пара|신랑:жених|신부:невеста',
+'결혼:свадьба|이혼:развод|생일:день рождения|나이:возраст|성인:совершеннолетний|청소년:подросток|세대:поколение|민족:народ/этнос|외국인:иностранец|고향:родные места',
+'주소:адрес|번호:номер|연락:связь/контакт|편지:письмо|선물:подарок|약속:обещание/встреча|비밀:секрет|소문:слух|뉴스:новости|이야기:рассказ/история',
+'말:слово/речь|목소리:голос|질문:вопрос|대답:ответ|대화:диалог|토론:дискуссия|회의:совещание|발표:презентация|인사:приветствие/поклон|예의:этикет'
+],
+[
+'시간:время|오늘:сегодня|어제:вчера|내일:завтра|모레:послезавтра|그저께:позавчера|아침:утро|점심:обед/полдень|저녁:вечер|밤:ночь',
+'새벽:раннее утро|낮:день (днём)|오전:первая половина дня|오후:вторая половина дня|정오:полдень|자정:полночь|하루:сутки|이틀:два дня|일주일:неделя|주말:выходные',
+'평일:будний день|월요일:понедельник|화요일:вторник|수요일:среда|목요일:четверг|금요일:пятница|토요일:суббота|일요일:воскресенье|요일:день недели|이번:текущий/этот',
+'다음:следующий|지난:прошлый|작년:прошлый год|올해:этот год|내년:следующий год|해:год/солнце|달:луна/месяц|주:неделя|월:месяц (в датах)|며칠:несколько дней/какое число',
+'봄:весна|여름:лето|가을:осень|겨울:зима|계절:время года|날짜:дата|달력:календарь|시계:часы|시:час (время)|분:минута',
+'초:секунда|세기:век|동안:в течение|전:до/назад|후:после|때:пора/момент|순간:мгновение|미래:будущее|과거:прошлое|현재:настоящее',
+'하나:один|둘:два|셋:три|넷:четыре|다섯:пять|여섯:шесть|일곱:семь|여덟:восемь|아홉:девять|열:десять',
+'스물:двадцать|서른:тридцать|마흔:сорок|쉰:пятьдесят|예순:шестьдесят|일흔:семьдесят|여든:восемьдесят|아흔:девяносто|백:сто|천:тысяча',
+'만:десять тысяч|억:сто миллионов|영:ноль|공:ноль (в номерах)|일:один (счёт)|이:два (счёт)|삼:три (счёт)|사:четыре (счёт)|오:пять (счёт)|육:шесть (счёт)',
+'칠:семь (счёт)|팔:восемь (счёт)|구:девять (счёт)|십:десять (счёт)|첫:первый|둘째:второй|셋째:третий|마지막:последний|절반:половина|몇:сколько'
+],
+[
+'하다:делать|가다:идти|오다:приходить|보다:смотреть|먹다:есть/кушать|마시다:пить|자다:спать|일어나다:вставать/просыпаться|살다:жить|일하다:работать',
+'공부하다:учиться|배우다:учить (изучать)|가르치다:учить (обучать)|읽다:читать|쓰다:писать|듣다:слушать|말하다:говорить|이야기하다:разговаривать|묻다:спрашивать|대답하다:отвечать',
+'알다:знать|모르다:не знать|이해하다:понимать|생각하다:думать|기억하다:помнить|잊다:забывать|믿다:верить|원하다:желать|바라다:надеяться|꿈꾸다:мечтать',
+'좋아하다:любить/нравиться|싫어하다:не любить|사랑하다:любить (кого-то)|미워하다:ненавидеть|웃다:смеяться/улыбаться|울다:плакать|화내다:злиться|놀라다:удивляться|걱정하다:беспокоиться|즐기다:наслаждаться',
+'사다:покупать|팔다:продавать|주다:давать|받다:получать|빌리다:брать взаймы|빌려주다:одалживать|갚다:возвращать долг|내다:платить/выкладывать|바꾸다:менять|고르다:выбирать',
+'만들다:делать/создавать|부수다:ломать|고치다:чинить|찾다:искать|잃다:терять|얻다:получать/обретать|숨다:прятаться|숨기다:прятать (что-то)|보여주다:показывать|만나다:встречаться',
+'기다리다:ждать|시작하다:начинать|끝내다:заканчивать|계속하다:продолжать|멈추다:останавливаться|서다:стоять|앉다:садиться|눕다:ложиться|걷다:ходить/гулять|뛰다:бежать/прыгать',
+'타다:садиться (в транспорт)|내리다:выходить (из транспорта)|운전하다:водить (машину)|여행하다:путешествовать|쉬다:отдыхать|놀다:играть/гулять|수영하다:плавать|노래하다:петь|춤추다:танцевать|그리다:рисовать',
+'요리하다:готовить (еду)|씻다:мыть|청소하다:убираться|빨래하다:стирать|입다:надевать|벗다:снимать (одежду)|신다:надевать (обувь)|열다:открывать|닫다:закрывать|켜다:включать',
+'끄다:выключать|통화하다:разговаривать по телефону|보내다:отправлять|돕다:помогать|죽다:умирать|태어나다:рождаться|자라다:расти|놓다:класть/ставить|이기다:побеждать|지다:проигрывать'
+],
+[
+'좋다:хороший|나쁘다:плохой|크다:большой|작다:маленький|많다:много (имеется)|적다:мало (имеется)|새롭다:новый|낡다:ветхий/поношенный|비싸다:дорогой|싸다:дешёвый',
+'예쁘다:красивый|아름답다:прекрасный|잘생기다:красивый (о мужчине)|귀엽다:милый|못생기다:некрасивый|깨끗하다:чистый|더럽다:грязный|밝다:светлый/яркий|어둡다:тёмный|무겁다:тяжёлый',
+'가볍다:лёгкий (по весу)|빠르다:быстрый|느리다:медленный|쉽다:лёгкий (простой)|어렵다:трудный|간단하다:простой (несложный)|복잡하다:сложный/запутанный|중요하다:важный|필요하다:нужный|유명하다:известный',
+'맛있다:вкусный|맛없다:невкусный|달다:сладкий|짜다:солёный|맵다:острый (по вкусу)|시다:кислый|뜨겁다:горячий (на ощупь)|차갑다:холодный (на ощупь)|따뜻하다:тёплый|시원하다:прохладный/освежающий',
+'덥다:жаркий (о погоде)|춥다:холодный (о погоде)|습하다:влажный|건조하다:сухой|흐리다:пасмурный|맑다:ясный|신선하다:свежий|부드럽다:мягкий|딱딱하다:твёрдый|날카롭다:острый (о лезвии)',
+'행복하다:счастливый|슬프다:грустный|기쁘다:радостный|화나다:рассерженный|무섭다:страшный|외롭다:одинокий|부끄럽다:смущённый|부럽다:завидно (кому-то)|피곤하다:усталый|심심하다:скучающий (мне скучно)',
+'바쁘다:занятой|한가하다:свободный (незанятый)|편하다:удобный/спокойный|불편하다:неудобный|괜찮다:нормальный/ничего|아프다:больной (болит)|건강하다:здоровый|배고프다:голодный|목마르다:испытывающий жажду|졸리다:сонный (хочется спать)',
+'착하다:добрый (по характеру)|친절하다:приветливый|똑똑하다:умный|영리하다:сообразительный|멍청하다:глуповатый|용감하다:смелый|게으르다:ленивый|부지런하다:прилежный|정직하다:честный|상냥하다:ласковый/любезный',
+'재미있다:интересный/забавный|재미없다:скучный (неинтересный)|신나다:в азарте/вдохновлённый|이상하다:странный|특별하다:особенный|평범하다:обычный|확실하다:несомненный|위험하다:опасный|안전하다:безопасный|자유롭다:свободный',
+'같다:одинаковый|다르다:разный/другой|비슷하다:похожий|정확하다:точный|틀리다:неверный|맞다:верный/правильный|가능하다:возможный|불가능하다:невозможный|충분하다:достаточный|부족하다:недостаточный'
+],
+[
+'음식:еда|밥:рис/еда|물:вода|김치:кимчи|불고기:пульгоги|비빔밥:пибимпаб|김밥:кимпаб|라면:рамён|떡볶이:токпокки|삼겹살:самгёпсаль',
+'국:суп|찌개:чиге (тушёное блюдо)|반찬:закуски к рису|고기:мясо|소고기:говядина|돼지고기:свинина|닭고기:курятина|생선:рыба (еда)|계란:яйцо|두부:тофу',
+'야채:овощи|과일:фрукты|사과:яблоко/извинение|귤:мандарин|딸기:клубника|포도:виноград|수박:арбуз|복숭아:персик|바나나:банан|오렌지:апельсин',
+'토마토:помидор|오이:огурец|당근:морковь|양파:лук|마늘:чеснок|감자:картофель|고구마:батат|버섯:гриб|김:нори/морские водоросли|미역:вакаме (водоросли)',
+'쌀:рис (крупа)|밀가루:мука|설탕:сахар|소금:соль|간장:соевый соус|고추장:паста кочхуджан|된장:паста твенджан|고추:перец (стручок)|후추:чёрный перец|기름:масло',
+'우유:молоко|치즈:сыр|버터:сливочное масло|빵:хлеб|케이크:торт|과자:печенье/снеки|아이스크림:мороженое|초콜릿:шоколад|사탕:конфета|꿀:мёд',
+'커피:кофе|녹차:зелёный чай|홍차:чёрный чай|주스:сок|맥주:пиво|소주:соджу|막걸리:макколли|와인:вино|음료:напиток|얼음:лёд',
+'식사:приём пищи|간식:перекус|야식:еда на ночь|요리:блюдо/кулинария|메뉴:меню|주문:заказ|배달:доставка|포장:упаковка/навынос|계산:счёт/расчёт|영수증:чек',
+'식당:ресторан|카페:кафе|주방:кухня (помещение)|냉장고:холодильник|냄비:кастрюля|프라이팬:сковорода|접시:тарелка|그릇:миска/посуда|젓가락:палочки для еды|숟가락:ложка',
+'포크:вилка|나이프:нож (столовый)|컵:чашка/стакан|병:бутылка|빨대:соломинка|냅킨:салфетка|맛:вкус|향:аромат|양:количество/порция|레시피:рецепт'
+],
+[
+'집:дом|방:комната|거실:гостиная|침실:спальня|욕실:ванная|화장실:туалет|부엌:кухня (домашняя)|현관:прихожая|베란다:балкон|마당:двор',
+'문:дверь|창문:окно|벽:стена|바닥:пол|천장:потолок|계단:лестница|엘리베이터:лифт|옥상:плоская крыша|지붕:крыша|정원:сад',
+'침대:кровать|베개:подушка|이불:одеяло|소파:диван|의자:стул|책상:письменный стол|식탁:обеденный стол|책장:книжный шкаф|옷장:шкаф для одежды|서랍:выдвижной ящик',
+'거울:зеркало|수건:полотенце|비누:мыло|칫솔:зубная щётка|치약:зубная паста|샴푸:шампунь|휴지:туалетная бумага/салфетки|쓰레기:мусор|쓰레기통:мусорное ведро|세제:моющее средство',
+'텔레비전:телевизор|라디오:радио|컴퓨터:компьютер|노트북:ноутбук|휴대전화:мобильный телефон|충전기:зарядка|전선:провод|콘센트:розетка|전등:лампа/свет|에어컨:кондиционер',
+'난로:обогреватель|선풍기:вентилятор|세탁기:стиральная машина|청소기:пылесос|전자레인지:микроволновка|오븐:духовка|가스레인지:газовая плита|싱크대:кухонная раковина|샤워기:душ (лейка)|변기:унитаз',
+'열쇠:ключ|우산:зонт|가방:сумка|지갑:кошелёк|안경:очки|모자:шапка/кепка|신발:обувь|옷:одежда|바지:брюки|치마:юбка',
+'셔츠:рубашка|티셔츠:футболка|재킷:куртка|코트:пальто|양말:носки|장갑:перчатки|목도리:шарф|속옷:нижнее бельё|잠옷:пижама|반지:кольцо',
+'목걸이:ожерелье|귀걸이:серьги|향수:духи|화장품:косметика|사진:фотография|그림:картина/рисунок|책:книга|공책:тетрадь|연필:карандаш|볼펜:ручка',
+'가위:ножницы|테이프:скотч/лента|상자:коробка|봉투:конверт/пакет|우표:почтовая марка|지도:карта (географическая)|여권:паспорт|표:билет|예약:бронь|기념품:сувенир'
+],
+[
+'도시:город|서울:Сеул|한국:Корея|나라:страна|마을:деревня/район|거리:улица|길:дорога/путь|공원:парк|광장:площадь|시장:рынок',
+'가게:магазин|백화점:универмаг|편의점:мини-маркет|마트:супермаркет|은행:банк|우체국:почта|약국:аптека|주유소:заправка|주차장:парковка|역:станция',
+'공항:аэропорт|비행기:самолёт|버스:автобус|지하철:метро|기차:поезд|택시:такси|자전거:велосипед|오토바이:мотоцикл|자동차:автомобиль|차:машина/чай',
+'신호등:светофор|횡단보도:пешеходный переход|정류장:остановка|승강장:платформа|출구:выход|입구:вход|교통:транспорт/движение|교통카드:транспортная карта|환승:пересадка|요금:тариф/плата',
+'학교:школа|대학교:университет|교실:класс (комната)|도서관:библиотека|서점:книжный магазин|학원:частная академия|유치원:детский сад|회사:компания|사무실:офис (помещение)|공장:завод',
+'호텔:отель|숙소:жильё (в поездке)|여행:путешествие|관광객:турист|안내소:инфостой|관광명소:достопримечательность|궁궐:дворец|절:буддийский храм|교회:церковь|박물관:музей',
+'극장:театр|영화관:кинотеатр|영화:фильм|드라마:дорама/сериал|음악:музыка|노래:песня|콘서트:концерт|공연:выступление|무대:сцена|티켓:билет (loanword)',
+'운동:спорт/движение|경기:матч/состязание|축구:футбол|야구:бейсбол|농구:баскетбол|게임:игра|취미:хобби|등산:поход в горы|캠핑:кемпинг|낚시:рыбалка',
+'돈:деньги|원:вона (валюта)|가격:цена|할인:скидка|현금:наличные|카드:банковская карта|월급:зарплата|세금:налог|저금:сбережения|투자:инвестиции',
+'직업:профессия|경력:опыт работы|면접:собеседование|계약:контракт|명함:визитка|서류:документы|도장:печать|인터넷:интернет|와이파이:вайфай|비밀번호:пароль'
+],
+[
+'자연:природа|하늘:небо|태양:солнце|별:звезда|구름:облако|비:дождь|바람:ветер|태풍:тайфун|번개:молния|무지개:радуга',
+'날씨:погода|기온:температура (воздуха)|공기:воздух|안개:туман|불:огонь|우박:град|장마:сезон дождей|홍수:наводнение|가뭄:засуха|기후:климат',
+'바다:море|강:река|호수:озеро|산:гора|언덕:холм|섬:остров|해변:пляж|파도:волна|모래:песок|돌:камень',
+'숲:лес|나무:дерево|꽃:цветок|풀:трава|잎:лист|뿌리:корень|씨앗:семя|열매:плод|가지:ветка/баклажан|잔디:газон',
+'장미:роза|벚꽃:цветение вишни|해바라기:подсолнух|무궁화:гибискус (цветок Кореи)|대나무:бамбук|소나무:сосна|단풍:осенняя листва|선인장:кактус|이끼:мох|들판:поле',
+'동물:животное|개:собака|고양이:кошка|새:птица|물고기:рыба (живая)|곰:медведь|호랑이:тигр|사자:лев|코끼리:слон|원숭이:обезьяна',
+'토끼:кролик|쥐:мышь|소:корова/бык|돼지:свинья|염소:коза|닭:курица|오리:утка|뱀:змея|거북이:черепаха|개구리:лягушка',
+'곤충:насекомое|나비:бабочка|벌:пчела|개미:муравей|모기:комар|파리:муха|잠자리:стрекоза|거미:паук|달팽이:улитка|지렁이:дождевой червь',
+'공룡:динозавр|용:дракон|펭귄:пингвин|독수리:орёл|부엉이:сова|비둘기:голубь|참새:воробей|까치:сорока|고래:кит|상어:акула',
+'돌고래:дельфин|문어:осьминог|오징어:кальмар|새우:креветка|게:краб|조개:ракушка|불가사리:морская звезда|지구:Земля|우주:космос|행성:планета'
+],
+[
+'몸:тело|머리:голова|얼굴:лицо|눈:глаз/снег|코:нос|입:рот|귀:ухо|치아:зуб|혀:язык (орган)|목:шея/горло',
+'어깨:плечо|팔:рука (целиком)|손:рука (кисть)|손가락:палец|가슴:грудь|배:живот/корабль/груша|등:спина|허리:поясница|다리:нога/мост|발:ступня',
+'무릎:колено|발목:лодыжка|팔꿈치:локоть|손목:запястье|발가락:палец ноги|손톱:ноготь|피부:кожа|뼈:кость|근육:мышца|심장:сердце (орган)',
+'폐:лёгкие|위:желудок|간:печень|신장:почки|피:кровь|땀:пот|눈물:слеза|침:слюна|뇌:мозг|신경:нерв',
+'체온:температура тела|건강:здоровье|병원:больница|약:лекарство|치료:лечение|수술:операция|주사:укол|백신:вакцина|검사:обследование|진단:диагноз',
+'처방:рецепт (врачебный)|감기:простуда|몸살:ломота (простудная)|기침:кашель|콧물:насморк|두통:головная боль|복통:боль в животе|알레르기:аллергия|상처:рана|화상:ожог',
+'골절:перелом|통증:боль|어지러움:головокружение|메스꺼움:тошнота|피로:усталость|스트레스:стресс|불면증:бессонница|우울증:депрессия|비만:ожирение|당뇨:диабет',
+'혈압:кровяное давление|마스크:маска|체중:вес (тела)|키:рост|다이어트:диета|스트레칭:растяжка|요가:йога|헬스장:тренажёрный зал|마사지:массаж|목욕:купание/ванна',
+'샤워:душ (процесс)|양치:чистка зубов|휴식:отдых|수면:сон (процесс)|꿈:сон (сновидение)/мечта|잠:сон (состояние)|코골이:храп|하품:зевота|기지개:потягивание|체력:выносливость',
+'면역:иммунитет|위생:гигиена|소독:дезинфекция|구급차:скорая помощь|환자:пациент|간호:уход за больным|회복:восстановление|증상:симптом|바이러스:вирус|세균:бактерия'
+]
+];
+const WORDS=[];const WMAP={};
+RAW.forEach((lines,ci)=>{lines.forEach(line=>{line.split('|').forEach(ent=>{const ix=ent.indexOf(':');const k=ent.slice(0,ix).trim(),t=ent.slice(ix+1).trim();if(!k||WMAP[k])return;const w={k,t,c:ci,idx:WORDS.length,r:''};WMAP[k]=w;WORDS.push(w);});});});
+/* ---- romanization (Revised Romanization, liaison & assimilation) ---- */
+const CHO=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+const JUNG=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+const JONG=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+const LIA={1:'g',2:'kk',3:'s',4:'n',5:'j',6:'h',7:'d',8:'r',9:'g',10:'m',11:'l',12:'s',13:'t',14:'p',15:'r',16:'m',17:'b',18:'s',19:'s',20:'ss',22:'j',23:'ch',24:'k',25:'t',26:'p',27:'h'};
+const KF=[1,2,3,9,24],TF=[7,19,20,22,23,25],PF=[14,17,18,26];
+function romWord(word){
+  return word.split(' ').map(part=>{
+    const syl=[];for(const ch of part){const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;syl.push({c:Math.floor(i/588),v:Math.floor(i%588/28),f:i%28});}else syl.push(null);}
+    const out=[];let carry=null,latNext=false;
+    for(let i=0;i<syl.length;i++){const s=syl[i];if(!s){out.push(' ');carry=null;continue;}
+      const nx=syl[i+1];let ini=carry!==null?carry:CHO[s.c];if(latNext&&s.c===3)ini='l';latNext=false;carry=null;
+      let fin='';const f=s.f;
+      if(f){
+        if(nx&&nx.c===11){ if(f===21)fin='ng'; else if(f===27)fin=''; else carry=LIA[f]||''; }
+        else if(nx){
+          if(nx.c===2||nx.c===5){ fin=KF.includes(f)?'ng':TF.includes(f)?'n':PF.includes(f)?'m':JONG[f]; }
+          else if(nx.c===3){ if(f===4){fin='l';latNext=true;} else fin=JONG[f]; if(f===8)latNext=true; }
+          else if(nx.c===18){ if(KF.includes(f)){fin='';carry='k';} else if(TF.includes(f)){fin='';carry='t';} else if(PF.includes(f)){fin='';carry='p';} else fin=JONG[f]; }
+          else if(f===27&&(nx.c===0||nx.c===7||nx.c===12)){ fin='';carry=nx.c===0?'k':nx.c===7?'t':'ch'; }
+          else fin=JONG[f];
+        } else fin=JONG[f];
+      }
+      out.push(ini+JUNG[s.v]+fin);
+    }
+    return out.join('-');
+  }).join(' ');
+}
+WORDS.forEach(w=>w.r=romWord(w.k));
+const HOMONYMS=new Set(['눈','배','다리','차','사과','가지','해','달']);
+const sylsOf=k=>[...k].filter(ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3});
+
+/* ================= STORE ================= */
+const KEY='sori-trainer-v1';
+const DEF=()=>({v:1,xp:0,streak:0,best:0,lastDay:null,goal:3,sound:true,autoPlay:true,rate:0.85,voiceURI:'',strict:0.72,voicePerfect:0,sessions:0,hideMicBanner:false,gh:{user:'belkinao598-ux',repo:'sori'},words:{},days:{},today:{date:'',assigned:[],plan:null},ach:{}});
+let S=DEF();
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S=Object.assign(DEF(),p);S.words=p.words||{};S.days=p.days||{};S.ach=p.ach||{};S.today=p.today||{date:'',assigned:[],plan:null};S.gh=Object.assign({user:'belkinao598-ux',repo:'sori'},p.gh||{});}}catch(e){}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},120)}
+const ws=k=>S.words[k]||(S.words[k]={st:0,seen:0,ok:0,miss:0,learned:null,last:null,due:null});
+const learnedList=()=>WORDS.filter(w=>S.words[w.k]&&S.words[w.k].learned);
+const learnedCount=()=>learnedList().length;
+const INTERVALS=[0,1,2,4,7,15];
+const dueList=()=>{const t=todayStr();return WORDS.filter(w=>{const s=S.words[w.k];return s&&s.learned&&s.due&&s.due<=t})};
+const yPool=()=>{const y=addDays(todayStr(),-1);return WORDS.filter(w=>S.words[w.k]&&S.words[w.k].learned===y)};
+const wPool=()=>{const t=todayStr();return WORDS.filter(w=>{const s=S.words[w.k];if(!s||!s.learned)return false;const d=diffDays(s.learned,t);return d>=2&&d<=7})};
+const weakPool=()=>WORDS.filter(w=>{const s=S.words[w.k];return s&&s.learned&&(s.ok+s.miss)>=2&&s.ok/(s.ok+s.miss)<0.7}).sort((a,b)=>{const A=S.words[a.k],B=S.words[b.k];return A.ok/(A.ok+A.miss)-B.ok/(B.ok+B.miss)}).slice(0,10);
+const dayRec=t=>S.days[t]||(S.days[t]={xp:0,learned:0,reviews:0,quiz:0,done:false,steps:{},bestPct:0});
+function ensureToday(){
+  const t=todayStr();
+  if(S.today.date!==t){
+    const un=WORDS.filter(w=>!S.words[w.k]||!S.words[w.k].learned).slice(0,S.goal).map(w=>w.k);
+    S.today={date:t,assigned:un,plan:{y:yPool().length,w:wPool().length,new:un.length,test:6}};
+    dayRec(t);save();
+  }
+}
+function adjustAssignment(){
+  ensureToday();
+  const cur=S.today.assigned.filter(k=>!S.words[k]||!S.words[k].learned);
+  if(cur.length<S.goal){const extra=WORDS.filter(w=>(!S.words[w.k]||!S.words[w.k].learned)&&!cur.includes(w.k)).slice(0,S.goal-cur.length).map(w=>w.k);S.today.assigned=cur.concat(extra);}
+  else if(cur.length>S.goal)S.today.assigned=cur.slice(0,S.goal);
+  S.today.plan.new=S.today.assigned.length;save();
+}
+const LVLS=['입문 · Новичок','초급 · Ученик','중급 · Практик','고급 · Знаток','달인 · Мастер','전설 · Легенда'];
+const LXP=[0,120,320,650,1100,1800];
+const lvlOf=xp=>{let l=0;for(let i=0;i<LXP.length;i++)if(xp>=LXP[i])l=i;return l};
+
+/* ================= AUDIO ================= */
+let AC=null;
+function ensureAC(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,dur,type='sine',vol=.12,slide=null){
+  const ac=ensureAC();if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime+t0);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+t0+dur);
+  g.gain.setValueAtTime(0,ac.currentTime+t0);g.gain.linearRampToValueAtTime(vol,ac.currentTime+t0+.012);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t0+dur);
+  o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+dur+.05);
+}
+function snd(name,combo=0){
+  if(!S.sound)return;ensureAC();
+  const c=Math.min(combo,7);
+  switch(name){
+    case 'tap':tone(660,0,.06,'sine',.06);break;
+    case 'tick':tone(1150,0,.04,'sine',.05);break;
+    case 'ok':{const b=523*Math.pow(1.06,c);tone(b,0,.14,'triangle',.14);tone(b*1.5,.07,.18,'triangle',.12);break}
+    case 'bad':tone(190,0,.22,'sawtooth',.07,120);tone(95,.02,.25,'sine',.1);break;
+    case 'learn':[523,659,784].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.11));break;
+    case 'complete':[523,659,784,1046].forEach((f,i)=>tone(f,i*.09,.22,'triangle',.12));tone(1568,.4,.4,'sine',.06);break;
+    case 'level':[392,523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.08,.3,'triangle',.12));break;
+    case 'micon':tone(420,0,.14,'sine',.08,840);break;
+    case 'streak':tone(300,0,.3,'sawtooth',.05,900);tone(900,.15,.25,'triangle',.1);break;
+  }
+}
+
+/* ================= TTS ================= */
+let VOICES=[],koVoice=null,lastWave=null,speakDelay=null;
+const TTS_OK='speechSynthesis' in window;
+function loadVoices(){
+  if(!TTS_OK)return;
+  VOICES=speechSynthesis.getVoices()||[];
+  koVoice=VOICES.find(v=>/^ko/i.test(v.lang)&&v.localService)||VOICES.find(v=>/^ko/i.test(v.lang))||null;
+  const sel=$('#setVoice');if(sel)fillVoiceSelect(sel);
+  const eng=$('#engineTTS');if(eng)eng.innerHTML=engineTTSRow();
+}
+if(TTS_OK){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function speak(text,{slow=false,wave=null,onend=null}={}){
+  if(!S.sound){toast('Звук выключен — включите его кнопкой в шапке','info');return}
+  if(!TTS_OK){toast('Синтез речи недоступен в этом браузере','warn');return}
+  try{speechSynthesis.cancel()}catch(e){}
+  if(lastWave){lastWave.classList.remove('live','listen');lastWave=null}
+  clearTimeout(speakDelay);
+  speakDelay=setTimeout(()=>{
+    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';
+    const v=VOICES.find(v=>v.voiceURI===S.voiceURI)||koVoice;if(v)u.voice=v;
+    u.rate=slow?0.5:clamp(S.rate,.4,1.3);u.pitch=1;
+    if(wave){wave.classList.add('live');lastWave=wave}
+    u.onend=u.onerror=()=>{if(wave)wave.classList.remove('live','listen');if(lastWave===wave)lastWave=null;onend&&onend()};
+    try{speechSynthesis.speak(u)}catch(e){}
+  },55);
+}
+
+/* ================= RECOGNITION ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const REC_OK=!!SR;
+const SECURE=window.isSecureContext===true;
+let REC=null,recActive=false;
+function stopRec(){if(REC){try{REC.onresult=REC.onerror=REC.onend=null;REC.abort()}catch(e){}REC=null}recActive=false}
+function startRecognition(onFinal,onInterim,onFail){
+  if(!SR){onFail('unsupported');return false}
+  stopRec();
+  let r;try{r=new SR()}catch(e){onFail('start');return false}
+  r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+  let got=false,ended=false;
+  const wd=setTimeout(()=>{if(!ended){ended=true;try{r.abort()}catch(e){}recActive=false;onFail('timeout')}},8000);
+  const fin=()=>{clearTimeout(wd);recActive=false};
+  r.onresult=e=>{
+    let finals=[],inter='';
+    for(const res of e.results){if(res.isFinal){for(let i=0;i<res.length;i++)finals.push(res[i].transcript)}else inter+=res[0].transcript}
+    if(inter&&!finals.length)onInterim(inter);
+    if(finals.length){got=true;ended=true;fin();onFinal(finals)}
+  };
+  r.onerror=e=>{if(ended)return;ended=true;fin();onFail(e.error||'error')};
+  r.onend=()=>{if(ended)return;ended=true;fin();if(!got)onFail('no-speech')};
+  try{r.start()}catch(e){fin();onFail('start');return false}
+  REC=r;recActive=true;return true;
+}
+function jamo(s){const out=[];for(const ch of String(s).normalize('NFC')){const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;out.push(Math.floor(i/588),Math.floor(i%588/28),i%28)}}return out}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
+function simScore(a,b){const A=jamo(a),B=jamo(b);if(!A.length||!B.length)return 0;return 1-lev(A,B)/Math.max(A.length,B.length)}
+
+/* ================= RECORDER ================= */
+const MIC_OK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+let MR=null,recStream=null,recChunks=[],recURL=null,recAudio=null,recInt=null;
+function cleanupRecorder(full){
+  clearInterval(recInt);recInt=null;
+  if(MR){try{if(MR.state!=='inactive'){MR.onstop=null;MR.stop()}}catch(e){}MR=null}
+  if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null}
+  if(recAudio){try{recAudio.pause()}catch(e){}recAudio=null}
+  if(full&&recURL){URL.revokeObjectURL(recURL);recURL=null}
+}
+async function startRecording(onTick,onDone,onFail){
+  cleanupRecorder(true);
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){onFail(e&&e.name==='NotFoundError'?'nodev':'denied');return}
+  recStream=stream;recChunks=[];
+  try{MR=new MediaRecorder(stream)}catch(e){cleanupRecorder(true);onFail('unsupported');return}
+  MR.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+  MR.onstop=()=>{
+    const blob=new Blob(recChunks,{type:MR?MR.mimeType||'audio/webm':'audio/webm'});
+    recStream&&recStream.getTracks().forEach(t=>t.stop());recStream=null;
+    if(recURL)URL.revokeObjectURL(recURL);
+    recURL=URL.createObjectURL(blob);MR=null;onDone(recURL);
+  };
+  MR.start();let left=4;onTick(left);
+  recInt=setInterval(()=>{left--;onTick(left);if(left<=0){clearInterval(recInt);recInt=null;if(MR&&MR.state!=='inactive')MR.stop()}},1000);
+}
+function stopRecordingEarly(){clearInterval(recInt);recInt=null;if(MR&&MR.state!=='inactive')MR.stop()}
+
+/* ================= MIC DIAGNOSTICS & GUIDE ================= */
+let PERM=null;
+async function queryPerm(){
+  try{const p=await navigator.permissions.query({name:'microphone'});PERM=p.state;p.onchange=()=>{PERM=p.state;const d=$('#permState');if(d){d.textContent=permLabel();d.className=PERM==='granted'?'ok':PERM==='denied'?'bad':'warn'}}}catch(e){}
+}
+const permLabel=()=>PERM==='granted'?'разрешён ✓':PERM==='denied'?'запрещён ✗':PERM==='prompt'?'спросит при нажатии':'неизвестно';
+function addrKind(){const p=location.protocol;return p==='content:'?'content:// (файл открыт напрямую)':p==='file:'?'file:// (локальный файл)':p==='https:'?'https:// ✓':p==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)?'localhost ✓':location.protocol+'//'+location.hostname}
+async function micTest(){
+  const el=$('#micTestRes');if(!el)return;
+  el.className='';el.textContent='Проверяю…';
+  if(!SECURE){el.className='bad';el.innerHTML='✗ Адрес небезопасный ('+esc(addrKind())+'). Chrome не даст микрофон здесь — выбери Путь 1 или 2 ниже.';snd('bad');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){el.className='bad';el.textContent='✗ Браузер не поддерживает доступ к микрофону.';snd('bad');return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    st.getTracks().forEach(t=>t.stop());
+    el.className='ok';el.innerHTML='✓ Микрофон работает! Возвращайся к словам и жми «Произнести».';snd('ok');queryPerm();
+  }catch(e){
+    el.className='bad';
+    const n=e&&e.name;
+    el.innerHTML=n==='NotAllowedError'?'✗ Доступ запрещён. Открой значок замка/настроек слева от адреса → Разрешения → Микрофон → Разрешить, затем обнови страницу (Путь 3 ниже).'
+      :n==='NotFoundError'?'✗ Микрофон не найден на устройстве.'
+      :n==='NotReadableError'?'✗ Микрофон занят другим приложением — закрой его и попробуй снова.'
+      :'✗ Не удалось получить доступ: '+esc(n||'ошибка');
+    snd('bad');queryPerm();
+  }
+}
+function copyText(t){
+  const done=()=>toast('Скопировано 📋','success');
+  if(navigator.clipboard&&SECURE){navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done))}
+  else fallbackCopy(t,done);
+}
+function fallbackCopy(t,done){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('Не удалось скопировать — выдели вручную','warn')}ta.remove()}
+function ghUrls(){
+  const u=(S.gh.user||'').trim().replace(/[^A-Za-z0-9-]/g,'')||'username';
+  const r=(S.gh.repo||'').trim().replace(/[^A-Za-z0-9._-]/g,'')||'sori';
+  return {u,r,
+    upload:`https://github.com/${u}/${r}/upload/main`,
+    pages:`https://github.com/${u}/${r}/settings/pages`,
+    site:`https://${u}.github.io/${r}/`,
+    readme:`https://github.com/${u}/${r}/new/main?filename=README.md`,
+    repo:`https://github.com/${u}/${r}`};
+}
+function ghLinksHTML(){
+  const g=ghUrls();
+  const row=(href,label,primary)=>`<div class="ghLinkRow"><button class="btn ${primary?'primary':'soft'} sm" data-action="open-link" data-href="${href}">${icon('external','width:15px;height:15px')}<span>${label}</span></button><button class="ghCopy" data-action="copy-cmd" data-cmd="${esc(href)}" aria-label="Скопировать ссылку">${icon('copy','width:16px;height:16px')}</button></div>`;
+  return `<div class="ghGrid">
+    <div class="ghField"><label>Логин GitHub</label><input data-input="gh-user" value="${esc(S.gh.user)}" autocomplete="off" spellcheck="false"></div>
+    <div class="ghField"><label>Репозиторий</label><input data-input="gh-repo" value="${esc(S.gh.repo)}" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <div class="ghLinks">
+    ${row(g.upload,'1 · Загрузить файл (upload)',true)}
+    ${row(g.pages,'2 · Settings → Pages',false)}
+    ${row(g.site,'3 · Открыть готовый сайт',false)}
+  </div>
+  <div class="pathNote hot" style="margin-top:10px">${icon('info','width:14px;height:14px')} <b>Почему нет кнопки «Add file»:</b> репозиторий пустой — эта кнопка появляется только после первого файла. Ссылка «1 · Загрузить файл» открывает страницу загрузки напрямую, даже для пустого репозитория. Если она вдруг не открылась — создай сначала README: <button class="btn soft sm" style="margin-top:6px" data-action="open-link" data-href="${g.readme}">${icon('plus','width:14px;height:14px')} Создать README</button> после этого «Add file → Upload files» появится.</div>`;
+}
+function openMicHelp(){
+  const codeRow=cmd=>`<div class="codeBox"><span>${esc(cmd)}</span><button data-action="copy-cmd" data-cmd="${esc(cmd)}" aria-label="Скопировать команду">${icon('copy','width:16px;height:16px')}</button></div>`;
+  const path3=`
+    <div class="pathNote hot">${icon('info','width:14px;height:14px')} <b>Важно: сайт нельзя «добавить» в список вручную.</b> В «Разрешено» попадают только сайты, которые сами запросили микрофон и получили ответ. Сначала открой тренажёр и нажми «Произнести» — появится запрос, нажми «Разрешить», и сайт сам появится в списке. Искать его заранее — бесполезно, его там ещё нет.</div>
+    <ol class="steps" style="margin-top:12px">
+      <li>Открой тренажёр, нажми <b>«Произнести»</b> → в запросе браузера выбери <b>«Разрешить»</b>. В 90% случаев этого достаточно — дальше ничего не нужно.</li>
+      <li>Если раньше нажал «Заблокировать»: в Chrome слева от адреса нажми <b>значок замка / настроек</b> → <b>Разрешения → Микрофон → Разрешить</b>.</li>
+      <li>Или: Chrome <b>⋮ → Настройки → Настройки сайтов → Микрофон</b> → вкладка <b>«Заблокировано»</b> (не «Разрешено»!) → найди сайт → Разрешить.</li>
+      <li>Проверь систему Android: <b>Настройки → Приложения → Chrome → Разрешения → Микрофон → Разрешить</b>.</li>
+      <li><b>Обнови страницу</b> и нажми «Проверить микрофон» выше.</li>
+    </ol>
+    <button class="btn soft sm" data-action="mic-test">${icon('refresh')} Проверить снова</button>`;
+  openModal(`<div class="mHead"><h2>${icon('mic')} Микрофон: включить</h2><button class="icbtn" data-action="close-modal" aria-label="Закрыть">${icon('x')}</button></div>
+  <div class="card" style="padding:16px 18px">
+    <div class="diagRow"><span>Адрес страницы</span><b class="${SECURE?'ok':'bad'}">${esc(addrKind())}</b></div>
+    <div class="diagRow"><span>Защищённый контекст</span><b class="${SECURE?'ok':'bad'}">${SECURE?'да ✓':'нет — микрофон заблокирован ✗'}</b></div>
+    <div class="diagRow"><span>Разрешение микрофона</span><b id="permState" class="${PERM==='granted'?'ok':PERM==='denied'?'bad':'warn'}">${permLabel()}</b></div>
+    <div class="diagRow"><span>Распознавание речи</span><b class="${REC_OK?'ok':'warn'}">${REC_OK?'поддерживается':'нет — работает запись+самооценка'}</b></div>
+    <div id="micTestRes"></div>
+    <button class="btn primary sm" style="margin-top:12px" data-action="mic-test">${icon('mic')} Проверить микрофон</button>
+  </div>
+  ${!SECURE?`
+  <div class="warnBanner" style="margin-top:14px">${icon('alert')}<span class="wbTxt"><b>Почему сайта нет в настройках Chrome и не будет:</b> список «Разрешено» показывает только сайты, которые уже запрашивали микрофон. Файл, открытый напрямую (${esc(addrKind())}), для Chrome — не сайт: он не может показать запрос, поэтому в настройках его не найти и добавить нельзя. <b>Настройки тут не помогут</b> — сначала нужен адрес, и тогда всё включится само.</span></div>
+  <div class="mockGrid">
+    <div class="mockCard"><h4><span class="st" style="background:var(--red)"></span>Сейчас · файл напрямую</h4>
+      <div class="mockSite"><span class="fav grey"></span>https://yandex.ru</div>
+      <div class="mockSite"><span class="fav grey"></span>https://tuneronline.ru</div>
+      <div class="mockEmpty">SORI здесь нет — Chrome не считает файл сайтом 🤷</div></div>
+    <div class="mockCard"><h4><span class="st" style="background:var(--jade)"></span>После Пути 1 или 2</h4>
+      <div class="mockSite"><span class="fav"></span>https://твой-логин.github.io</div>
+      <div class="mockEmpty" style="color:#3f8f6b;font-style:normal;font-weight:700">Появится сам после первого «Разрешить» ✓</div></div>
+  </div>
+  <div style="text-align:center;margin-top:12px"><button class="btn primary" data-action="scroll-to" data-target="path1">${icon('arrowR')} Начать Путь 1 — это ~5 минут</button></div>`:''}
+  <div class="setSect" id="path1" style="scroll-margin-top:10px"><h3 style="color:var(--jade)">${icon('globe')} Путь 1 · Бесплатный HTTPS-адрес (~5 минут)</h3>
+    <div id="ghLinks">${ghLinksHTML()}</div>
+    <ol class="steps" style="margin-top:14px">
+      <li>Нажми <b>«1 · Загрузить файл»</b> выше. Откроется страница загрузки прямо в твоём репозитории <b>${esc(ghUrls().u)}/${esc(ghUrls().r)}</b> — кнопка «Add file» для этого не нужна.</li>
+      <li>На открывшейся странице нажми <b>choose your files</b> и выбери файл с телефона. Имя файла должно быть <b>index.html</b> — переименуй его заранее в файловом менеджере (если имя другое, сайт откроется по адресу …/sori/имя-файла.html).</li>
+      <li>Прокрути вниз и нажми зелёную кнопку <b>Commit changes</b>. Файл в репозитории ✓</li>
+      <li>Нажми <b>«2 · Settings → Pages»</b> → в разделе <b>Branch</b> выбери <b>main</b> → <b>Save</b>.</li>
+      <li>Подожди ~1 минуту и нажми <b>«3 · Открыть готовый сайт»</b>. В Chrome нажми «Произнести» → <b>«Разрешить»</b>. Готово 🎤</li>
+    </ol>
+    <div class="pathNote">${icon('info','width:14px;height:14px')} Прогресс хранится отдельно для каждого адреса. Перед переездом: <b>Настройки → Экспорт</b>, на новом адресе: <b>Настройки → Импорт</b> — серия и XP переедут с тобой.</div></div>
+  <div class="setSect"><h3 style="color:var(--cyan)">${icon('terminal')} Путь 2 · Локальный сервер на телефоне (без хостинга)</h3>
+    <ol class="steps">
+      <li>Установи <b>Termux</b> (из F-Droid) и открой его.</li>
+      <li>Выполни по очереди:
+        ${codeRow('termux-setup-storage')}
+        ${codeRow('pkg install python -y')}
+        ${codeRow('cd storage/downloads')}
+        ${codeRow('python -m http.server 8000')}
+      </li>
+      <li>В Chrome открой <b>http://localhost:8000/sori.html</b> (имя своего файла).</li>
+      <li>Chrome считает localhost безопасным → появится запрос микрофона → <b>«Разрешить»</b>.</li>
+    </ol>
+    <div class="pathNote">Подойдёт любое приложение «local HTTP server», раздающее папку с файлом: главное — открывать через <b>localhost</b>, а не через файловый менеджер.</div></div>
+  ${SECURE
+    ?`<div class="setSect"><h3 style="color:var(--amber)">${icon('lock')} Путь 3 · Адрес уже HTTPS — включаем разрешение</h3>${path3}</div>`
+    :`<details class="pathFold"><summary>${icon('lock')} Путь 3 · настройки Chrome <span style="font:600 11px 'Manrope';color:var(--dim)">(понадобится только после переезда на адрес)</span><span class="chev">${icon('chevR','width:16px;height:16px')}</span></summary><div class="foldBody">${path3}</div></details>`}
+  <div class="pathNote" style="margin:14px 0">${icon('headphones','width:14px;height:14px')} <b>Без микрофона тренажёр тоже полноценный:</b> слушай эталон, повторяй вслух и жми «Получилось» — слова, тесты и повторения работают всегда.</div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn soft" data-action="close-modal">Тренироваться без микрофона</button><button class="btn primary" data-action="close-modal">Понятно ${icon('check')}</button></div>`);
+  queryPerm();
+}
+
+/* ================= UI ATOMS ================= */
+const WAVE_COLORS=['#8b7bff','#ff4d9d','#3ee0ff','#3ce6a6','#ffb020'];
+function waveHTML(id,n=26){let s=`<div class="wave" id="${id}">`;for(let i=0;i<n;i++)s+=`<i style="--d:${(i*67)%420}ms;--h:${10+((i*37)%30)}px;background:${WAVE_COLORS[i%5]}"></i>`;return s+'</div>'}
+let gradN=0;
+function ringSVG(pct,size,sw,color,label){
+  const r=(size-sw)/2,C=2*Math.PI*r,gid='rg'+(++gradN);
+  return `<div class="ringWrap" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee0ff"/><stop offset=".55" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff4d9d"/></linearGradient></defs>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#2c2258" stroke-width="${sw}" fill="none"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${color||`url(#${gid})`}" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-clamp(pct,0,1))}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 0 6px rgba(139,123,255,.5))"/></svg>
+  <div class="rc">${label||''}</div></div>`;
+}
+const catChip=c=>`<span class="chip" style="--cc:${CATS[c].color}"><span class="cdot" style="background:${CATS[c].color}"></span>${CATS[c].name}</span>`;
+function statusOf(k){const s=S.words[k];if(!s||!s.learned)return 'new';return s.st>=4?'known':'learn'}
+const statusBadge=k=>{const st=statusOf(k);return st==='new'?'<span class="badge b-new">новое</span>':st==='learn'?'<span class="badge b-learn">учу</span>':'<span class="badge b-known">знаю</span>'};
+const ticks=st=>`<span class="ticks">${[0,1,2,3,4].map(i=>`<i class="${i<st?'f':''}"></i>`).join('')}</span>`;
+function dueLabel(k){const s=S.words[k];if(!s||!s.due)return '—';const d=diffDays(todayStr(),s.due);return d<=0?'сегодня':d===1?'завтра':'через '+d+' дн'}
+
+/* ================= TOASTS / XP ================= */
+let toastN=0;const toastActs={};
+function toast(msg,type='info',act=null){
+  const id='t'+(++toastN);
+  const icn=type==='success'?'check':type==='warn'?'alert':type==='danger'?'x':type==='trophy'?'trophy':'info';
+  const el=document.createElement('div');el.className='toast '+type;el.id=id;
+  el.innerHTML=icon(icn)+`<span>${msg}</span>`+(act?`<button data-action="toast-act" data-t="${id}">${esc(act.label)}</button>`:'');
+  if(act)toastActs[id]=act.fn;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();delete toastActs[id]},320)},act?6000:4200);
+}
+function gainXP(n,quiet){
+  const before=lvlOf(S.xp);S.xp+=n;dayRec(todayStr()).xp+=n;
+  const after=lvlOf(S.xp);
+  updateHeader();
+  const pill=$('#xpPill');pill.classList.remove('flash');void pill.offsetWidth;pill.classList.add('flash');
+  if(!quiet){const r=pill.getBoundingClientRect();const f=document.createElement('span');f.className='floatxp';f.textContent='+'+n+' XP';f.style.left=Math.max(8,r.left)+'px';f.style.top=(r.bottom+6)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1150);}
+  if(after>before){snd('level');confetti(120);toast(`Новый уровень: <b>${LVLS[after]}</b> 🎉`,'trophy')}
+  save();
+}
+
+/* ================= HEADER / NAV ================= */
+const NAV=[{v:'today',n:'Сегодня',i:'mic'},{v:'review',n:'Повторение',i:'layers'},{v:'library',n:'Словарь',i:'book'},{v:'stats',n:'Прогресс',i:'chart'}];
+function updateHeader(){
+  $('#streakPill').innerHTML=icon('flame')+`<b>${S.streak}</b>`;
+  $('#xpPill').innerHTML=icon('bolt')+`<b>${S.xp}</b>`;
+  $('#lvlChip').textContent='Lv '+(lvlOf(S.xp)+1)+' · '+LVLS[lvlOf(S.xp)].split(' · ')[0];
+  const sb=$('#soundBtn');sb.innerHTML=icon(S.sound?'volume':'volumeX');sb.className='icbtn '+(S.sound?'on':'off');sb.setAttribute('aria-pressed',S.sound);sb.title=S.sound?'Звук включён — выключить':'Звук выключен — включить';
+  const mh=$('#micHelpBtn');mh.innerHTML=icon(SECURE?'shield':'alert');mh.className='icbtn '+(SECURE?'':'off');mh.title=SECURE?'Микрофон: диагностика':'Микрофон заблокирован адресом — как включить';
+  $('#settingsBtn').innerHTML=icon('sliders');
+  const due=dueList().length;
+  $('#sidenav').innerHTML=NAV.map(n=>`<button class="navlink ${CUR===n.v?'act':''}" data-action="nav" data-view="${n.v}">${icon(n.i)}<span>${n.n}</span>${n.v==='review'&&due?`<span class="bdg">${due}</span>`:''}</button>`).join('')+
+   `<div class="navfoot"><b class="kr">천 리 길도 한 걸음부터</b><br>Путь в тысячу ли начинается с одного шага.<br><br><b>${WORDS.length}</b> слов · <b>${learnedCount()}</b> выучено</div>`;
+  $('#tabs').innerHTML=NAV.map(n=>`<button class="tab ${CUR===n.v?'act':''}" data-action="nav" data-view="${n.v}">${icon(n.i)}<span>${n.n}</span>${n.v==='review'&&due?'<span class="dot"></span>':''}</button>`).join('');
+}
+
+/* ================= ROUTER ================= */
+let CUR='today',SES=null,VC_CTX=null,lastFocus=null,sesKey='';
+function cleanup(){
+  if(SES){clearTimeout(SES.autoTimer);clearTimeout(SES.speakTimer)}
+  clearTimeout(speakDelay);
+  try{TTS_OK&&speechSynthesis.cancel()}catch(e){}
+  stopRec();cleanupRecorder(false);
+  if(lastWave){lastWave.classList.remove('live','listen');lastWave=null}
+  VC_CTX=null;
+}
+function go(view){
+  cleanup();
+  if(view!=='session')SES=null;
+  CUR=view;closeDrawer();closeModal();
+  ensureToday();updateHeader();
+  const v=$('#view');
+  if(view==='today')v.innerHTML=vToday();
+  else if(view==='review')v.innerHTML=vReview();
+  else if(view==='library'){v.innerHTML=vLibrary();renderLibList()}
+  else if(view==='stats')v.innerHTML=vStats();
+  else if(view==='session'){v.innerHTML='<div class="sesWrap" id="sesRoot"></div>';renderSession()}
+  window.scrollTo({top:0,behavior:'auto'});
+}
+
+/* ================= VIEW: TODAY ================= */
+function planState(){
+  ensureToday();const t=todayStr(),d=dayRec(t),p=S.today.plan;
+  const assignedDone=S.today.assigned.length>0&&S.today.assigned.every(k=>S.words[k]&&S.words[k].learned);
+  const rows=[];
+  if(p.y>0)rows.push({n:`Повторить вчерашние · ${Math.min(p.y,6)}`,done:!!d.steps.y});
+  if(p.w>0)rows.push({n:`Недельное повторение · ${Math.min(p.w,5)}`,done:!!d.steps.w});
+  if(p.new>0)rows.push({n:`Новые слова · ${p.new}`,done:!!d.steps.learn||assignedDone});
+  rows.push({n:'Мини-тест · 6 вопросов',done:!!d.steps.test});
+  const pct=rows.filter(r=>r.done).length/rows.length;
+  return {rows,pct,d,p};
+}
+function vToday(){
+  const t=todayStr(),{rows,pct,d,p}=planState();
+  const dayNum=Object.keys(S.days).filter(k=>S.days[k].xp>0).length+(d.xp>0?0:1);
+  const newWords=S.today.assigned.map(k=>WMAP[k]).filter(Boolean);
+  const allDone=rows.every(r=>r.done);
+  const mins=Math.max(2,Math.ceil(((p.y?Math.min(p.y,6)*8:0)+(p.w?Math.min(p.w,5)*8:0)+p.new*45+6*12)/60));
+  const week=[...Array(7)].map((_,i)=>{const dd=addDays(t,i-6);return {d:dd,done:(S.days[dd]&&S.days[dd].xp>0),today:i===6}});
+  const heroTitle=newWords.length? `Сегодня — <em>${newWords.length} новых ${newWords.length===1?'слово':newWords.length<5?'слова':'слов'}</em>`:`Банк из ${WORDS.length} слов <em>пройден!</em>`;
+  const micBanner=(!SECURE&&!S.hideMicBanner)?`
+  <div class="warnBanner anim" style="--i:1" id="micBanner">${icon('alert')}
+    <span class="wbTxt"><b>Микрофон сейчас заблокирован браузером.</b> Файл открыт напрямую (${esc(addrKind())}) — Chrome даёт микрофон только на HTTPS-адресах или localhost, и в настройках сайтов этот файл не появится. Это не поломка: слова, тесты и озвучка работают, а включить микрофон — 5 минут по инструкции.</span>
+    <span class="wbBtns"><button class="btn amber sm" data-action="mic-help">${icon('mic')} Как включить микрофон</button><button class="btn ghost sm" data-action="dismiss-mic-banner">Без микрофона</button></span>
+  </div>`:'';
+  return `<div class="page">
+  <div class="eyebrow anim" style="--i:0">Ежедневная практика · день ${dayNum} · ${fmtDate(t)}</div>
+  ${micBanner}
+  <div class="hero">
+    <div class="card heroL anim" style="--i:2">
+      <span class="ghost kr">목소리</span>
+      <h1>${heroTitle}</h1>
+      <p class="sub">Слушай корейский голос, повторяй вслух — тренажёр проверит произношение, а завтра и через неделю слова вернутся в мини-тестах.</p>
+      <div class="ctaRow">
+        ${allDone
+          ?`<button class="btn primary big" data-action="start-review" data-pool="mix">${icon('shuffle')} Микс-раунд</button><span class="ctaMeta">План выполнен ✓ — закрепи случайными вопросами</span>`
+          :`<button class="btn primary big" data-action="start-daily">${icon('mic')} Начать тренировку</button><span class="ctaMeta">~${mins} мин · голосом 🎙</span>`}
+      </div>
+      ${waveHTML('heroWave',34).replace('class="wave"','class="wave live heroWave"')}
+    </div>
+    <div class="heroR">
+      <div class="card ringCard anim" style="--i:3">
+        ${ringSVG(pct,110,10,null,`<b>${Math.round(pct*100)}%</b><span>плана</span>`)}
+        <div class="planList">${rows.map(r=>`<div class="planRow ${r.done?'done':''}"><span class="pcheck">${r.done?icon('check'):''}</span>${r.n}</div>`).join('')}</div>
+      </div>
+      <div class="card streakMini anim" style="--i:4">
+        <span class="fl">${icon('flame')} ${S.streak>0?S.streak+' '+(S.streak===1?'день':S.streak<5?'дня':'дней'):'Начни серию!'}</span>
+        <span class="weekDots">${week.map(w=>`<i class="${w.done?'d':''} ${w.today?'t':''}" title="${fmtDate(w.d)}"></i>`).join('')}</span>
+      </div>
+    </div>
+  </div>
+  ${newWords.length?`<div class="secHead anim" style="--i:5"><h2>Слова дня</h2><span class="sub">Нажми на слог или 🔊, чтобы услышать</span></div>
+  <div class="dayWords">${newWords.map((w,i)=>`
+    <div class="card wcard anim" style="--i:${6+i};--cc:${CATS[w.c].color}" data-action="open-word" data-k="${w.k}">
+      <div class="top"><span class="rank">#${w.idx+1} / ${WORDS.length}</span>${catChip(w.c)}</div>
+      <div class="big kr">${w.k}</div><div class="rom">${w.r}</div><div class="ru">${esc(w.t)}</div>
+      <div class="foot"><button class="playBtn" data-action="speak-word" data-k="${w.k}" aria-label="Озвучить ${w.k}">${icon('volume')}</button>${statusBadge(w.k)}</div>
+    </div>`).join('')}</div>`:''}
+  <div class="secHead sect anim" id="how" style="--i:9"><h2>Как это работает</h2></div>
+  <div class="method">
+    <div class="card mcard anim" style="--i:10;--mc:#3ee0ff"><span class="mnum">ШАГ 01</span><div class="mic2">${icon('headphones')}</div><h3>Слушай</h3><p>Каждое слово озвучивает корейский голос. Нажми на отдельный слог, чтобы разобрать звучание по кусочкам.</p></div>
+    <div class="card mcard anim" style="--i:11;--mc:#ff4d9d"><span class="mnum">ШАГ 02</span><div class="mic2">${icon('mic')}</div><h3>Говори</h3><p>Повтори вслух — распознавание речи сравнит твоё произношение с эталоном и покажет точность в процентах.</p></div>
+    <div class="card mcard anim" style="--i:12;--mc:#ffb020"><span class="mnum">ШАГ 03</span><div class="mic2">${icon('layers')}</div><h3>Закрепляй</h3><p>Вчерашние слова вернутся завтра, недельные — через неделю. Формат каждого вопроса выбирается случайно.</p></div>
+  </div>
+  <div class="card engine anim" style="--i:13" id="engineCard">
+    <div class="erow" id="engineTTS">${engineTTSRow()}</div>
+    <div class="erow"><span class="edot ${SECURE?'ok':'bad'}"></span>Защищённый контекст: ${SECURE?'да ✓':'нет — микрофон заблокирован адресом'}</div>
+    <div class="erow"><span class="edot ${REC_OK?'ok':'warn'}"></span>Распознавание речи: ${REC_OK?'готово 🎤':'ручной режим (браузер не поддерживает)'}</div>
+    <div class="erow"><span class="edot ${MIC_OK&&SECURE?'ok':'warn'}"></span>Запись и сравнение: ${MIC_OK?(SECURE?'готово':'нужен HTTPS/localhost'):'недоступно'}</div>
+    ${!SECURE?`<button class="btn amber sm" data-action="mic-help">${icon('mic')} Как включить микрофон</button>`:''}
+  </div>
+  <div class="secHead anim" style="--i:14"><h2>Банк слов</h2><span class="sub">${WORDS.length} самых частотных · 10 тем</span></div>
+  <div class="catTeaser anim" style="--i:15">${CATS.map((c,i)=>`<span class="chip catChip" style="--cc:${c.color}" data-action="nav-cat" data-cat="${i}"><span class="cdot" style="background:${c.color}"></span>${c.name} · 100</span>`).join('')}</div>
+  </div>`;
+}
+function engineTTSRow(){const ok=TTS_OK&&!!koVoice;return `<span class="edot ${TTS_OK?(ok?'ok':'warn'):'warn'}"></span>Синтез речи: ${TTS_OK?(ok?'корейский голос найден ✓':'системный голос (ko-KR)'):'недоступен'}`}
+
+/* ================= VIEW: REVIEW ================= */
+function vReview(){
+  const y=yPool(),w=wPool(),weak=weakPool(),due=dueList(),learned=learnedList();
+  const modes=[
+    {id:'y',n:'Вчерашние',c:'#3ee0ff',i:'clock',cnt:y.length,d:'Слова, выученные вчера. Память свежая — закрепим её пока не поздно.',hint:'Появятся после первого учебного дня'},
+    {id:'w',n:'За неделю',c:'#8b7bff',i:'calendar',cnt:w.length,d:'Слова 2–7-дневной давности в случайных форматах.',hint:'Накопятся через пару дней'},
+    {id:'weak',n:'Слабые места',c:'#ff4d5e',i:'target',cnt:weak.length,d:'Слова, в которых ты чаще всего ошибаешься. Прицельный удар.',hint:'Нужна статистика ошибок'},
+    {id:'mix',n:'Случайный микс',c:'#ff4d9d',i:'shuffle',cnt:learned.length,d:'До 10 случайных вопросов из всего выученного. Каждый раз новый набор.',hint:'Сначала выучи хотя бы одно слово'}
+  ];
+  return `<div class="page">
+  <div class="eyebrow anim" style="--i:0">Интервальные повторения</div>
+  <div class="secHead anim" style="--i:1"><h1>Повторение</h1><span class="sub">К повторению сегодня: <b style="color:var(--mag)">${due.length}</b></span></div>
+  <div class="modeGrid">${modes.map((m,i)=>`
+    <div class="card modeCard anim" style="--i:${2+i};--mc:${m.c}">
+      <div class="mtop"><span class="mcount">${m.cnt}</span><span class="mic2">${icon(m.i)}</span></div>
+      <h3>${m.n}</h3><p>${m.d}</p>
+      <button class="btn ${m.cnt?'primary':''} sm" data-action="start-review" data-pool="${m.id}" ${m.cnt?'':'disabled'}>${icon('play')} ${m.cnt?'Начать':'Пока пусто'}</button>
+      ${m.cnt?'':`<span style="font-size:11.5px;color:var(--dim)">${m.hint}</span>`}
+    </div>`).join('')}</div>
+  ${due.length?`<div class="secHead anim" style="--i:6"><h2>Сегодня в очереди</h2></div>
+  <div class="dueChips anim" style="--i:7">${due.slice(0,24).map(w=>`<span class="dueChip" data-action="open-word" data-k="${w.k}"><span class="kr">${w.k}</span><span style="color:var(--dim);font-size:12px">${esc(w.t)}</span><button class="ic" style="width:16px;height:16px;color:var(--cyan)" data-action="speak-word" data-k="${w.k}" aria-label="Озвучить">${icon('volume','width:15px;height:15px')}</button></span>`).join('')}${due.length>24?`<span class="chip">+ ещё ${due.length-24}</span>`:''}</div>`
+  :`<div class="empty anim" style="--i:6;margin-top:20px"><span class="ghost kr">복습</span>${icon('layers')}<h3>Очередь пуста — и это нормально</h3><p class="sub" style="max-width:420px;margin:8px auto 16px">Выучи сегодняшние слова, и завтра я принесу их на повторение, а через неделю — ещё раз, в новом формате.</p><button class="btn primary" data-action="nav" data-view="today">${icon('mic')} К сегодняшним словам</button></div>`}
+  <div class="srsNote anim" style="--i:8">${icon('info')}<span><b>Как работает интервальное повторение:</b> верный ответ поднимает «силу» слова и отодвигает встречу — 1 → 2 → 4 → 7 → 15 дней. Ошибка возвращает слово в очередь на сегодня. Так тысяча слов удерживается в памяти малыми ежедневными порциями.</span></div>
+  </div>`;
+}
+
+/* ================= VIEW: LIBRARY ================= */
+const LIB={q:'',cat:'all',status:'all',sort:'freq',shown:80};
+function vLibrary(){
+  return `<div class="page">
+  <div class="eyebrow anim" style="--i:0">Банк знаний</div>
+  <div class="secHead anim" style="--i:1"><h1>Словарь · ${WORDS.length}</h1><span class="sub">Выучено: <b style="color:var(--jade)">${learnedCount()}</b></span></div>
+  <div class="libControls anim" style="--i:2">
+    <div class="searchBox">${icon('search')}<input id="libSearch" data-input="lib-search" type="search" placeholder="Поиск: 한글, романизация или перевод…" value="${esc(LIB.q)}" autocomplete="off"></div>
+    <select id="libCat" data-input="lib-cat" aria-label="Тема"><option value="all">Все темы</option>${CATS.map((c,i)=>`<option value="${i}" ${LIB.cat==String(i)?'selected':''}>${c.name}</option>`).join('')}</select>
+    <select id="libStatus" data-input="lib-status" aria-label="Статус"><option value="all">Любой статус</option><option value="new" ${LIB.status==='new'?'selected':''}>Новые</option><option value="learn" ${LIB.status==='learn'?'selected':''}>Учу</option><option value="known" ${LIB.status==='known'?'selected':''}>Знаю</option></select>
+    <select id="libSort" data-input="lib-sort" aria-label="Сортировка"><option value="freq">По частоте</option><option value="alpha" ${LIB.sort==='alpha'?'selected':''}>По алфавиту</option><option value="strength" ${LIB.sort==='strength'?'selected':''}>По силе</option><option value="hard" ${LIB.sort==='hard'?'selected':''}>Сначала трудные</option></select>
+  </div>
+  <div id="libCount"></div>
+  <div id="libList"></div>
+  <button class="btn soft" id="libMore" data-action="lib-more">${icon('plus')} Показать ещё</button>
+  </div>`;
+}
+function libFiltered(){
+  const q=LIB.q.trim().toLowerCase();
+  let arr=WORDS.filter(w=>{
+    if(LIB.cat!=='all'&&w.c!==+LIB.cat)return false;
+    if(LIB.status!=='all'&&statusOf(w.k)!==LIB.status)return false;
+    if(q&&!(w.k.includes(q)||w.r.toLowerCase().includes(q)||w.t.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  if(LIB.sort==='alpha')arr=[...arr].sort((a,b)=>a.k.localeCompare(b.k,'ko'));
+  else if(LIB.sort==='strength')arr=[...arr].sort((a,b)=>(S.words[b.k]?.st||0)-(S.words[a.k]?.st||0)||a.idx-b.idx);
+  else if(LIB.sort==='hard')arr=[...arr].sort((a,b)=>{const A=S.words[a.k],B=S.words[b.k];const ra=A&&(A.ok+A.miss)?A.ok/(A.ok+A.miss):2,rb=B&&(B.ok+B.miss)?B.ok/(B.ok+B.miss):2;return ra-rb||a.idx-b.idx});
+  return arr;
+}
+function renderLibList(){
+  const list=$('#libList');if(!list)return;
+  const arr=libFiltered(),show=arr.slice(0,LIB.shown);
+  $('#libCount').textContent=`Найдено: ${arr.length} · показано ${show.length}`;
+  list.innerHTML=show.length?show.map(w=>{const s=S.words[w.k];return `
+    <div class="wrow" style="--cc:${CATS[w.c].color}" data-action="open-word" data-k="${w.k}">
+      <span class="rk">#${w.idx+1}</span><span class="wk kr">${w.k}</span><span class="wr">${w.r}</span><span class="wt">${esc(w.t)}</span>
+      <span class="cd" title="${CATS[w.c].name}"></span>${ticks(s?s.st:0)}
+      <button class="pb" data-action="speak-word" data-k="${w.k}" aria-label="Озвучить ${w.k}">${icon('volume')}</button>
+    </div>`}).join(''):`<div class="empty">${icon('search')}<h3>Ничего не нашлось</h3><p class="sub">Попробуй другой запрос или сбрось фильтры</p></div>`;
+  $('#libMore').style.display=arr.length>LIB.shown?'block':'none';
+}
+
+/* ================= VIEW: STATS ================= */
+const ACHS=[
+ {id:'first',n:'첫걸음 · Первые три',d:'Выучи 3 слова',i:'star',t:()=>learnedCount()>=3},
+ {id:'ten',n:'열 · Десятка',d:'Выучи 10 слов',i:'bolt',t:()=>learnedCount()>=10},
+ {id:'hundred',n:'백 · Сотня',d:'Выучи 100 слов',i:'trophy',t:()=>learnedCount()>=100},
+ {id:'five',n:'오백 · Полпути',d:'Выучи 500 слов',i:'target',t:()=>learnedCount()>=500},
+ {id:'thousand',n:'천 · Тысяча!',d:'Все 1000 слов',i:'sparkles',t:()=>learnedCount()>=1000},
+ {id:'streak7',n:'불꽃 · Неделя огня',d:'Серия 7 дней',i:'flame',t:()=>S.best>=7},
+ {id:'streak30',n:'한달 · Месяц подряд',d:'Серия 30 дней',i:'flame',t:()=>S.best>=30},
+ {id:'voice50',n:'황금 목소리 · Золотой голос',d:'50 идеальных произношений',i:'mic',t:()=>S.voicePerfect>=50},
+ {id:'ace',n:'백점 · Идеальный тест',d:'100% в мини-тесте (5+ вопросов)',i:'check',t:()=>!!S.ach.ace}
+];
+function checkAch(){ACHS.forEach(a=>{if(!S.ach[a.id]&&a.t()){S.ach[a.id]=true;toast(`Достижение: <b>${a.n}</b>`,'trophy');snd('streak')}});save()}
+function vStats(){
+  const t=todayStr(),lc=learnedCount(),lvl=lvlOf(S.xp),next=LXP[lvl+1]||null;
+  const statuses={new:WORDS.length-lc,learn:0,known:0};
+  learnedList().forEach(w=>{S.words[w.k].st>=4?statuses.known++:statuses.learn++});
+  const heat=[...Array(70)].map((_,i)=>{const d=addDays(t,i-69);const xp=S.days[d]?.xp||0;const l=xp===0?0:xp<30?1:xp<80?2:xp<150?3:4;return {d,xp,l,today:i===69}});
+  const week=[...Array(7)].map((_,i)=>{const d=addDays(t,i-6);return {d,xp:S.days[d]?.xp||0,lbl:RU_DAYS[new Date(d+'T12:00:00').getDay()]}});
+  const maxW=Math.max(10,...week.map(w=>w.xp));
+  const hard=WORDS.filter(w=>{const s=S.words[w.k];return s&&(s.ok+s.miss)>=2}).sort((a,b)=>{const A=S.words[a.k],B=S.words[b.k];return A.ok/(A.ok+A.miss)-B.ok/(B.ok+B.miss)}).slice(0,5);
+  const total=Math.max(1,WORDS.length);
+  const segs=[{v:statuses.new,c:'#4a4370',n:'Новые'},{v:statuses.learn,c:'#ffb020',n:'Учу'},{v:statuses.known,c:'#3ce6a6',n:'Знаю'}];
+  const R=52,C=2*Math.PI*R;let off=0;
+  const donut=`<svg width="132" height="132" viewBox="0 0 132 132">${segs.map(s=>{const len=s.v/total*C;const el=`<circle cx="66" cy="66" r="${R}" fill="none" stroke="${s.c}" stroke-width="15" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 66 66)"/>`;off+=len;return el}).join('')}<text x="66" y="62" text-anchor="middle" fill="#f5f1ff" font-family="Unbounded" font-weight="800" font-size="22">${lc}</text><text x="66" y="80" text-anchor="middle" fill="#8a82ad" font-size="10" font-weight="700">из ${WORDS.length}</text></svg>`;
+  const totalAns=Object.values(S.words).reduce((a,s)=>a+s.ok+s.miss,0),totalOk=Object.values(S.words).reduce((a,s)=>a+s.ok,0);
+  return `<div class="page">
+  <div class="eyebrow anim" style="--i:0">Твой путь</div>
+  <div class="secHead anim" style="--i:1"><h1>Прогресс</h1><span class="sub">Всего сессий: ${S.sessions}</span></div>
+  <div class="statGrid">
+    <div class="card anim" style="--i:2"><div class="bigFlame"><span class="fic">${icon('flame')}</span><div><b>${S.streak}</b><span>дней подряд · рекорд ${S.best}</span></div></div></div>
+    <div class="card anim" style="--i:3"><span class="sub" style="font-size:12px;font-weight:800">УРОВЕНЬ ${lvl+1}</span><h3 style="margin:6px 0;color:var(--vio)" class="kr">${LVLS[lvl]}</h3>
+      <div class="pbar"><i style="width:${next?clamp((S.xp-LXP[lvl])/(next-LXP[lvl]),0,1)*100:100}%"></i></div>
+      <span class="sub" style="font-size:12px">${S.xp} XP ${next?'· до следующего '+(next-S.xp):'· максимум!'}</span></div>
+    <div class="card anim" style="--i:4"><div class="donutWrap">${donut}<div class="legend">${segs.map(s=>`<span><i style="background:${s.c}"></i>${s.n} · ${s.v}</span>`).join('')}<span style="color:var(--cyan)"><i style="background:var(--cyan)"></i>Точность: ${totalAns?Math.round(totalOk/totalAns*100)+'%':'—'}</span></div></div></div>
+  </div>
+  <div class="card anim" style="--i:5;margin-top:16px"><h3>${icon('calendar')} Активность · 10 недель</h3>
+    <div class="heat">${heat.map(h=>`<i class="l${h.l} ${h.today?'today':''}" title="${fmtDate(h.d)} · ${h.xp} XP"></i>`).join('')}</div>
+    <div class="heatLegend">меньше <i style="background:#2c2258"></i><i style="background:#3d2f7a"></i><i style="background:#6a4fd0"></i><i style="background:#a04ee0"></i><i style="background:#ff4d9d"></i> больше</div></div>
+  <div class="card anim" style="--i:6;margin-top:16px"><h3>${icon('book')} Освоение тем</h3>
+    <div class="catBars">${CATS.map((c,i)=>{const done=WORDS.filter(w=>w.c===i&&S.words[w.k]?.learned).length;return `<div class="catBar" style="--cc:${c.color}"><span class="nm"><span class="cdot" style="width:9px;height:9px;border-radius:50%;background:${c.color};flex:none"></span>${c.name}</span><span class="tr"><i style="width:${done}%"></i></span><span class="vl">${done}/100</span></div>`}).join('')}</div></div>
+  <div class="statGrid" style="grid-template-columns:1fr 1fr">
+    <div class="card anim" style="--i:7"><h3>${icon('bolt')} XP за неделю</h3>
+      <div class="weekBars">${week.map(w=>`<div class="wbar"><div class="col" style="height:${Math.max(4,w.xp/maxW*100)}%"><b>${w.xp||''}</b></div><span>${w.lbl}</span></div>`).join('')}</div></div>
+    <div class="card anim" style="--i:8"><h3>${icon('target')} Трудные слова</h3>
+      ${hard.length?hard.map(w=>{const s=S.words[w.k];return `<div class="hardRow"><span class="kr">${w.k}</span><span class="sub" style="font-size:12.5px">${esc(w.t)}</span><button class="pb" style="width:30px;height:30px;color:var(--cyan)" data-action="speak-word" data-k="${w.k}" aria-label="Озвучить">${icon('volume','width:15px;height:15px')}</button><span class="acc">${Math.round(s.ok/(s.ok+s.miss)*100)}%</span></div>`}).join(''):'<p class="sub" style="margin-top:10px">Пока нет статистики ошибок — и это хорошо! 😉</p>'}</div>
+  </div>
+  <div class="secHead anim" style="--i:9"><h2>Достижения</h2><span class="sub">${ACHS.filter(a=>S.ach[a.id]).length} / ${ACHS.length}</span></div>
+  <div class="achGrid anim" style="--i:10">${ACHS.map(a=>`<div class="ach ${S.ach[a.id]?'got':''}"><span class="aic">${icon(S.ach[a.id]?a.i:'lock')}</span><div><b>${a.n}</b><span>${a.d}</span></div></div>`).join('')}</div>
+  </div>`;
+}
+
+/* ================= SESSION ================= */
+const FMTS={
+  ko2ru:{n:'Перевод',i:'book',c:'#8b7bff'},
+  ru2ko:{n:'Выбор слова',i:'target',c:'#3ee0ff'},
+  listen:{n:'Аудирование',i:'headphones',c:'#ffb020'},
+  build:{n:'Конструктор',i:'layers',c:'#3ce6a6'},
+  say:{n:'Голос',i:'mic',c:'#ff4d9d'}
+};
+function makeOpts(w,fmt){
+  const key=fmt==='ko2ru'?'t':'k';
+  let pool=shuffle(WORDS.filter(x=>x.c===w.c&&x[key]!==w[key]));
+  if(pool.length<3)pool=shuffle(WORDS.filter(x=>x[key]!==w[key]));
+  const seen=new Set([w[key]]),ds=[];
+  for(const x of pool){if(!seen.has(x[key])){seen.add(x[key]);ds.push(x)}if(ds.length===3)break}
+  return shuffle([w,...ds]);
+}
+function buildable(w){const s=sylsOf(w.k);return !w.k.includes(' ')&&s.length>=2&&s.length<=4&&s.length===w.k.length}
+function makeQuiz(pool,n){
+  if(!pool.length)return [];
+  let words;
+  if(pool.length>=n)words=sample(pool,n);
+  else{words=[];let last=null;for(let i=0;i<n;i++){let cand=shuffle(pool).find(w=>w!==last)||pool[0];words.push(cand);last=cand}}
+  const bag=shuffle(Object.keys(FMTS));
+  return words.map((w,i)=>{
+    let fmt=bag[i%bag.length];
+    if(fmt==='build'&&!buildable(w))fmt=bag[(i+1)%bag.length]==='build'?'ko2ru':bag[(i+1)%bag.length];
+    const it={w,fmt,state:'ask',correct:null,attempts:0};
+    if(fmt==='ko2ru'||fmt==='ru2ko'||fmt==='listen')it.opts=makeOpts(w,fmt);
+    if(fmt==='build'){
+      const target=sylsOf(w.k);
+      const others=[...new Set(WORDS.flatMap(x=>sylsOf(x.k)).filter(s=>!target.includes(s)))];
+      const ds=sample(others,3);
+      it.tray=shuffle([...target,...ds]).map((s,j)=>({s,id:j,used:false}));
+      it.slots=Array(target.length).fill(null);
+    }
+    return it;
+  });
+}
+function buildDaily(){
+  ensureToday();
+  const stages=[];
+  const y=yPool(),w=wPool();
+  if(y.length)stages.push({type:'quiz',tag:'y',title:'Повторение · вчера',icon:'clock',color:'#3ee0ff',desc:'Слова, выученные вчера. Форматы вопросов — случайные.',items:makeQuiz(y,Math.min(6,y.length))});
+  if(w.length)stages.push({type:'quiz',tag:'w',title:'Недельное повторение',icon:'calendar',color:'#8b7bff',desc:'Вспоминаем слова 2–7-дневной давности, пока они не ускользнули.',items:makeQuiz(w,Math.min(5,w.length))});
+  const newK=S.today.assigned.filter(k=>!S.words[k]||!S.words[k].learned);
+  if(newK.length)stages.push({type:'learn',tag:'learn',title:'Новые слова',icon:'sparkles',color:'#ff4d9d',desc:'Слушай, разбирай по слогам и повторяй вслух. Голосовая проверка даёт бонусный XP.',items:newK.map(k=>({w:WMAP[k],voice:null,voiceXp:false,done:false}))});
+  const testPool=[...newK.map(k=>WMAP[k]),...sample(dueList(),3)].filter(Boolean);
+  if(testPool.length)stages.push({type:'quiz',tag:'test',title:'Мини-тест',icon:'target',color:'#ffb020',desc:'Финальная проверка: перевод, аудирование, конструктор слогов и голос — в случайном порядке.',items:makeQuiz(testPool,6)});
+  return stages;
+}
+function startSession(kind,pool){
+  cleanup();
+  let stages=[];
+  if(kind==='daily'){stages=buildDaily();if(!stages.length){const l=learnedList();if(!l.length){toast('Сначала выучи первые слова','info');return}stages=[{type:'quiz',tag:'mix',title:'Микс-раунд',icon:'shuffle',color:'#ff4d9d',desc:'План на сегодня уже выполнен — держи случайные вопросы!',items:makeQuiz(l,Math.min(10,l.length))}];}}
+  else{
+    const pools={y:yPool(),w:wPool(),weak:weakPool(),mix:learnedList()};
+    const meta={y:['Вчерашние слова','clock','#3ee0ff'],w:['За неделю','calendar','#8b7bff'],weak:['Слабые места','target','#ff4d5e'],mix:['Случайный микс','shuffle','#ff4d9d']}[pool];
+    const p=pools[pool];
+    if(!p||!p.length){toast('В этом наборе пока нет слов','info');return}
+    stages=[{type:'quiz',tag:pool,title:meta[0],icon:meta[1],color:meta[2],desc:'Случайные форматы вопросов. Верный ответ укрепляет слово, ошибка вернёт его в очередь.',items:makeQuiz(p,Math.min(pool==='mix'?10:8,p.length))}];
+  }
+  SES={kind,stages,si:0,ii:0,phase:'intro',xp:0,newWords:[],answered:0,correct:0,voicePerfect:0,combo:0,maxCombo:0,total:stages.reduce((a,s)=>a+s.items.length,0),autoTimer:null,speakTimer:null,quizTotal:0,quizOk:0};
+  sesKey='';
+  go('session');
+}
+const curStage=()=>SES.stages[SES.si];
+const curItem=()=>curStage().items[SES.ii];
+function advance(){
+  clearTimeout(SES.autoTimer);stopRec();cleanupRecorder(false);
+  try{TTS_OK&&speechSynthesis.cancel()}catch(e){}
+  if(lastWave){lastWave.classList.remove('live','listen');lastWave=null}
+  const st=curStage();SES.ii++;
+  if(SES.ii>=st.items.length){
+    if(SES.kind==='daily')dayRec(todayStr()).steps[st.tag]=true;
+    SES.si++;SES.ii=0;
+    if(SES.si>=SES.stages.length){finishSession();return}
+    SES.phase='intro';
+  }
+  save();renderSession();updateHeader();
+}
+function finishSession(){
+  SES.phase='results';
+  const t=todayStr(),d=dayRec(t);
+  let streakUp=false;
+  if(SES.answered>0){
+    if(S.lastDay!==t){S.streak=(S.lastDay===addDays(t,-1))?S.streak+1:1;S.best=Math.max(S.best,S.streak);S.lastDay=t;streakUp=true}
+    S.sessions++;
+    if(SES.kind==='daily')d.done=true;
+    if(SES.quizTotal>=5&&SES.quizOk===SES.quizTotal)S.ach.ace=true;
+    d.bestPct=Math.max(d.bestPct||0,SES.quizTotal?Math.round(SES.quizOk/SES.quizTotal*100):0);
+  }
+  SES.streakUp=streakUp;
+  checkAch();save();
+  const pct=SES.quizTotal?SES.quizOk/SES.quizTotal:1;
+  if(pct>=0.7||SES.newWords.length){snd('complete');confetti(pct>=0.9?200:130)}else snd('learn');
+  if(streakUp)setTimeout(()=>snd('streak'),500);
+  renderSession();updateHeader();
+}
+function applySRS(w,correct){
+  const s=ws(w.k),t=todayStr();
+  if(!s.learned)s.learned=t;
+  s.seen++;s.last=t;
+  if(correct){s.ok++;s.st=Math.min(5,s.st+1);s.due=addDays(t,INTERVALS[s.st]||15)}
+  else{s.miss++;s.st=Math.max(0,s.st-1);s.due=t}
+  save();
+}
+function quizFinalize(it,correct){
+  if(it.state==='done')return;
+  it.state='done';it.correct=correct;
+  SES.answered++;SES.quizTotal++;
+  const st=curStage();
+  const d=dayRec(todayStr());
+  if(st.tag==='test')d.quiz++;else d.reviews++;
+  if(correct){SES.correct++;SES.quizOk++;SES.combo++;SES.maxCombo=Math.max(SES.maxCombo,SES.combo);snd('ok',SES.combo);gainXP(5+Math.min(SES.combo-1,5))}
+  else{SES.combo=0;snd('bad')}
+  applySRS(it.w,correct);
+  renderSession();
+  if(correct)SES.autoTimer=setTimeout(()=>{if(SES&&SES.phase==='item')advance()},1000);
+}
+function learnNext(skip){
+  const it=curItem();if(it.done)return;it.done=true;
+  SES.answered++;
+  if(!skip){
+    const s=ws(it.w.k),t=todayStr();
+    if(!s.learned){s.learned=t;s.st=it.voice==='perfect'?2:1;s.due=addDays(t,1);s.seen++;s.last=t;
+      SES.newWords.push(it.w);dayRec(t).learned++;gainXP(10);snd('learn');}
+  }
+  save();advance();
+}
+/* ---- session renderers ---- */
+function renderSession(){
+  const root=$('#sesRoot');if(!root||!SES)return;
+  if(SES.phase==='results'){root.innerHTML=sesBarHTML('Итоги тренировки','trophy')+resultsHTML()}
+  else{
+    const st=curStage();
+    if(SES.phase==='intro'){root.innerHTML=sesBarHTML(st.title,st.icon)+`<div class="card sesCard"><div class="stageIntro" style="--mc:${st.color}">
+      <div class="bigIc">${icon(st.icon)}</div><h2>${st.title}</h2><p>${st.desc}</p>
+      <span class="chip" style="margin-bottom:20px">${st.items.length} ${st.type==='learn'?'новых слов':'вопросов'}</span><br>
+      <button class="btn primary big" data-action="stage-go" data-next>Поехали ${icon('arrowR')}</button></div></div>`}
+    else{root.innerHTML=sesBarHTML(st.title,st.icon)+(st.type==='learn'?learnHTML():quizHTML());afterSessionRender()}
+  }
+  const key=SES.si+':'+SES.ii+':'+SES.phase;
+  if(key!==sesKey){sesKey=key;requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}))}
+}
+function sesBarHTML(title,icn){
+  const st=SES.phase==='results'?null:curStage();
+  const dots=st?st.items.map((it,i)=>`<i class="${i<SES.ii?'done':i===SES.ii&&SES.phase==='item'?'cur':''}"></i>`).join(''):'';
+  return `<div class="sesBar"><div class="r1">
+    <button class="icbtn" style="width:34px;height:34px" data-action="exit-session" aria-label="Выйти (прогресс сохранится)">${icon('x')}</button>
+    <span class="stitle" style="color:${st?st.color:'var(--vio)'}">${icon(icn)}<span>${title}</span></span>
+    ${SES.combo>=2?`<span id="comboChip">×${SES.combo}</span>`:''}
+    <span class="dots">${dots}</span><span class="sesXp">+${SES.xp||gainTotal()} XP</span></div>
+    <div class="pbar"><i style="width:${SES.total?SES.answered/SES.total*100:0}%"></i></div></div>`;
+}
+function gainTotal(){return SES.answered?SES.correct*5+SES.newWords.length*10+SES.voicePerfect*8:0}
+function vcHTML(showSelf){
+  return `<div class="vc"><div id="vcResult"></div>${waveHTML('waveMain')}
+  <div class="vcActions">
+    <button class="btn soft" data-action="speak-cur">${icon('volume')} Прослушать</button>
+    <button class="btn soft" data-action="speak-slow-cur">${icon('clock')} Медленно</button>
+    <button class="btn primary" data-action="mic-check" id="micBtn">${icon('mic')} Произнести</button>
+    ${MIC_OK?`<button class="btn soft" data-action="rec-toggle" id="recBtn">${icon('record')} Запись</button>`:''}
+    <button class="btn soft" data-action="rec-play" id="recPlayBtn" style="display:none">${icon('play')} Моя запись</button>
+  </div>
+  <div class="vcStatus" id="vcStatus" aria-live="polite">${!SECURE?'Микрофон заблокирован адресом файла — нажми «Произнести», покажу как включить':REC_OK?'Нажми «Произнести» и скажи слово по-корейски':'Распознавание недоступно — запиши себя и сравни с эталоном, затем оцени себя'}</div>
+  ${showSelf?`<div class="vcSelf" id="vcSelf">Без микрофона: повтори вслух и оцени —
+    <button class="btn jade sm" data-action="self-ok">${icon('check')} Получилось</button>
+    <button class="btn danger sm" data-action="self-bad">${icon('x')} Пока мимо</button></div>`:''}</div>`;
+}
+function learnHTML(){
+  const it=curItem(),w=it.w;VC_CTX='learn';
+  const syls=[...w.k].map(ch=>ch===' '?'<span class="syl sp"></span>':`<button class="syl kr" data-action="syllable" data-syl="${ch}" aria-label="Слог ${ch}">${ch}</button>`).join('');
+  return `<div class="card sesCard">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
+    <span class="fmtBadge" style="--fc:#ff4d9d;margin-bottom:0">${icon('sparkles')} Новое слово ${SES.ii+1}/${curStage().items.length}</span>
+    <span class="chip">#${w.idx+1} · ${CATS[w.c].name}</span></div>
+  <div class="sylRow" id="sylRow">${syls}</div>
+  <div class="learnMeta"><div class="rom">${w.r}</div><div class="ru">${esc(w.t)}</div>
+    ${HOMONYMS.has(w.k)?`<div class="chips"><span class="chip" style="color:var(--orchid);border-color:rgba(227,91,255,.4)">${icon('sparkles','width:13px;height:13px')} омоним: несколько значений!</span></div>`:''}</div>
+  ${vcHTML(true)}
+  <div class="sesFoot"><button class="btn ghost" data-action="learn-skip">Не сейчас</button>
+  <button class="btn primary big" data-action="learn-next" data-next>Запомнил ${icon('arrowR')}</button></div>
+  <div class="hintRow"><span><span class="kbd">Space</span> звук</span><span><span class="kbd">Enter</span> дальше</span><span><span class="kbd">Esc</span> выход</span></div></div>`;
+}
+function quizHTML(){
+  const it=curItem(),w=it.w,f=FMTS[it.fmt];VC_CTX=it.fmt==='say'?'quiz':null;
+  let body='';
+  const done=it.state==='done';
+  if(it.fmt==='ko2ru'){
+    body=`<div class="quizPrompt"><div class="bigKr kr" data-action="speak-cur" title="Озвучить">${w.k}</div><div class="rom">${w.r}</div><div class="hint">Что это значит?</div></div>
+    <div class="optGrid">${it.opts.map((o,i)=>optBtn(o,'t',i,it,done)).join('')}</div>`;
+  }else if(it.fmt==='ru2ko'){
+    body=`<div class="quizPrompt"><div class="bigRu">${esc(w.t)}</div><div class="hint">Выбери корейское слово ${catChip(w.c)}</div></div>
+    <div class="optGrid">${it.opts.map((o,i)=>optBtn(o,'k',i,it,done)).join('')}</div>`;
+  }else if(it.fmt==='listen'){
+    body=`<div class="quizPrompt"><button class="listenBtn" data-action="speak-cur" aria-label="Прослушать слово">${icon('volume')}</button><div class="hint">Что прозвучало? Нажми, чтобы послушать ещё раз</div></div>
+    <div class="optGrid">${it.opts.map((o,i)=>optBtn(o,'k',i,it,done)).join('')}</div>`;
+  }else if(it.fmt==='build'){
+    body=`<div class="quizPrompt"><div class="bigRu">${esc(w.t)}</div><div class="rom" style="opacity:${done?1:0}">${w.r}</div><div class="hint">Собери слово из слогов</div></div>
+    <div class="buildSlots" id="buildSlots">${it.slots.map((s,i)=>`<button class="slot kr ${s?'filled':''} ${done?(it.correct?'ok':'bad'):''}" data-action="build-slot" data-i="${i}">${s?s.s:''}</button>`).join('')}</div>
+    <div class="buildTray" id="buildTray">${it.tray.map(t=>`<button class="tile kr ${t.used||done?'used':''}" data-action="build-tile" data-i="${t.id}">${t.s}</button>`).join('')}</div>
+    ${it.attempts>=2&&!done?`<div style="text-align:center;margin-top:14px"><button class="btn ghost sm" data-action="build-reveal">Показать ответ</button></div>`:''}`;
+  }else if(it.fmt==='say'){
+    body=`<div class="quizPrompt"><div class="bigRu">${esc(w.t)}</div><div class="rom">${done?'':'подсказка: '+w.r}</div>
+    ${done?`<div class="bigKr kr" style="margin-top:8px">${w.k}</div>`:'<div class="hint">Скажи это слово по-корейски 🎤</div>'}</div>${done?'':vcHTML(true)}`;
+  }
+  const verdict=done?`<div class="verdictLine ${it.correct?'ok':'bad'}">${icon(it.correct?'check':'x')} ${it.correct?'Верно!':'Запоминаем:'} <span class="kr">${w.k}</span> <span class="rom">${w.r}</span> — ${esc(w.t)}
+    <button class="pb" style="width:32px;height:32px;color:var(--cyan)" data-action="speak-cur" aria-label="Озвучить">${icon('volume','width:16px;height:16px')}</button></div>`:'';
+  const foot=done?(it.correct?`<div class="autoNext"><i></i></div>`:`<div class="sesFoot"><span></span><button class="btn primary" data-action="quiz-next" data-next>Понятно ${icon('arrowR')}</button></div>`):
+    (it.fmt==='build'||it.fmt==='say'?'':`<div class="hintRow"><span><span class="kbd">1–4</span> выбор</span><span><span class="kbd">Space</span> звук</span></div>`);
+  return `<div class="card sesCard"><span class="fmtBadge" style="--fc:${f.c}">${icon(f.i)} ${f.n} · ${SES.ii+1}/${curStage().items.length}</span>${body}${verdict}${foot}</div>`;
+}
+function optBtn(o,key,i,it,done){
+  const isC=o.k===it.w.k;
+  let cls='opt';
+  if(done){cls+=isC?' correct':(it.picked===i?' wrong':' dim')}
+  const inner=key==='t'?esc(o.t):`<span class="okr kr">${o.k}</span><span class="orom">${o.r}</span>`;
+  return `<button class="${cls}" data-action="quiz-opt" data-i="${i}" ${done?'disabled':''}><span class="num">${i+1}</span>${inner}</button>`;
+}
+function afterSessionRender(){
+  const st=curStage();if(SES.phase!=='item')return;
+  if(st.type==='learn'&&S.autoPlay&&S.sound){SES.speakTimer=setTimeout(()=>{if(SES&&SES.phase==='item')speak(curItem().w.k,{wave:$('#waveMain')})},420)}
+  if(st.type==='quiz'&&curItem().fmt==='listen'&&S.sound){SES.speakTimer=setTimeout(()=>{if(SES&&SES.phase==='item')speak(curItem().w.k,{wave:null})},380)}
+}
+function resultsHTML(){
+  const pct=SES.quizTotal?Math.round(SES.quizOk/SES.quizTotal*100):100;
+  const title=pct>=90?['대박!','Невероятно!']:pct>=70?['잘했어요!','Отличная работа']:pct>=50?['좋아요!','Хороший заход']:['괜찮아요!','Главное — практика'];
+  const wrong=SES.stages.filter(s=>s.type==='quiz').flatMap(s=>s.items).filter(i=>i.state==='done'&&!i.correct);
+  return `<div class="card sesCard"><div class="results">
+  ${ringSVG(pct/100,140,12,null,`<b>${pct}%</b><span>точность</span>`)}
+  <div class="krTitle kr">${title[0]}</div><h2>${title[1]}</h2>
+  ${SES.streakUp?`<div class="streakBanner">${icon('flame')} Серия: ${S.streak} ${S.streak===1?'день':S.streak<5?'дня':'дней'} подряд!</div>`:''}
+  <div class="resGrid">
+    <div class="resStat" style="--rc:var(--mag)"><b>${SES.newWords.length}</b><span>новых слов</span></div>
+    <div class="resStat" style="--rc:var(--cyan)"><b>${SES.answered-SES.newWords.length}</b><span>повторений</span></div>
+    <div class="resStat" style="--rc:var(--jade)"><b>${SES.voicePerfect}</b><span>идеальных 🎤</span></div>
+    <div class="resStat" style="--rc:var(--amber)"><b>+${gainTotal()}</b><span>XP заработано</span></div>
+  </div>
+  ${SES.newWords.length?`<div class="sub" style="font-weight:800;margin-bottom:6px">Выучено сегодня — вернётся завтра на повторение:</div>
+  <div class="resWords">${SES.newWords.map(w=>`<span class="dueChip" data-action="open-word" data-k="${w.k}"><span class="kr">${w.k}</span><span style="color:var(--dim);font-size:12px">${esc(w.t)}</span></span>`).join('')}</div>`:''}
+  ${wrong.length?`<div class="sub" style="font-size:12.5px;margin-bottom:16px">${icon('refresh','width:14px;height:14px')} Слова с ошибками (${[...new Set(wrong.map(i=>i.w.k))].join(', ')}) вернулись в очередь на сегодня.</div>`:''}
+  <div class="ctaRow" style="justify-content:center">
+    <button class="btn primary big" data-action="results-done" data-next>Готово ${icon('check')}</button>
+    <button class="btn soft big" data-action="results-mix">${icon('shuffle')} Ещё микс-раунд</button>
+  </div></div></div>`;
+}
+/* ---- voice check flow ---- */
+function vcTargetWord(){
+  if(VC_CTX==='drawer')return WMAP[DR_K];
+  if(!SES||SES.phase!=='item')return null;
+  return curItem().w;
+}
+function setVCStatus(html){const el=$('#vcStatus');if(el)el.innerHTML=html}
+function micBlockedStatus(){
+  setVCStatus(`Микрофон заблокирован: файл открыт напрямую (${esc(addrKind())}). В настройках Chrome его не найти — нужен адрес.<br><button class="btn amber sm" data-action="mic-help">${icon('mic')} Как включить микрофон</button>`);
+}
+function micCheck(){
+  const w=vcTargetWord();if(!w)return;
+  const mb=$('#micBtn'),wave=$('#waveMain');
+  if(recActive){stopRec();mb&&mb.classList.remove('listening');wave&&wave.classList.remove('live','listen');setVCStatus('Остановлено. Попробуй ещё раз');return}
+  if(!SECURE){micBlockedStatus();snd('bad');openMicHelp();return}
+  if(!REC_OK){setVCStatus('Этот браузер не умеет распознавать речь. Запиши себя, сравни с эталоном и оцени себя ниже 👇');const self=$('#vcSelf');if(self){self.classList.remove('shake');void self.offsetWidth;self.classList.add('shake')}snd('bad');return}
+  ensureAC();snd('micon');
+  mb&&mb.classList.add('listening');
+  if(wave){wave.classList.add('live','listen');lastWave=wave}
+  setVCStatus('Слушаю… скажи слово по-корейски 🎤');
+  startRecognition(
+    alts=>{
+      mb&&mb.classList.remove('listening');wave&&wave.classList.remove('live','listen');
+      let best=alts[0],bs=0;alts.forEach(a=>{const s=simScore(a,w.k);if(s>bs){bs=s;best=a}});
+      evaluateVoice(w,best,bs);
+    },
+    inter=>setVCStatus(`<span class="interim kr">${esc(inter)}</span>`),
+    err=>{
+      mb&&mb.classList.remove('listening');wave&&wave.classList.remove('live','listen');
+      if(err==='not-allowed'||err==='service-not-allowed'){
+        setVCStatus(`Доступ к микрофону запрещён. Открой замок слева от адреса → Разрешения → Микрофон → Разрешить.<br><button class="btn amber sm" data-action="mic-help">${icon('mic')} Подробная инструкция</button>`);
+        return;
+      }
+      const msgs={'no-speech':'Не расслышал 🙉 Попробуй ещё или оцени себя','timeout':'Время вышло — попробуй ещё раз','network':'Нет связи с сервисом распознавания','unsupported':'Распознавание не поддерживается — используй запись и самооценку','audio-capture':'Микрофон не найден'};
+      setVCStatus(msgs[err]||'Не получилось — попробуй ещё раз или оцени себя ниже');
+    }
+  );
+}
+function evaluateVoice(w,recText,s){
+  const verdict=s>=0.9?'perfect':s>=S.strict?'good':'miss';
+  if(verdict==='perfect'){S.voicePerfect++;if(SES)SES.voicePerfect++;save()}
+  const tgt=[...w.k].map(ch=>recText.includes(ch)?`<span class="hit">${ch}</span>`:ch).join('');
+  const vtxt=verdict==='perfect'?'Идеально! 원어민 звучит так же':verdict==='good'?'Очень близко! Ещё чуть-чуть':'Пока не то — послушай эталон и повтори';
+  const box=$('#vcResult');
+  if(box)box.innerHTML=`<div class="vcResult ${verdict}"><div class="verdict">${icon(verdict==='miss'?'x':'check')} ${vtxt}</div>
+    <div class="recTxt kr">${tgt}</div><div class="pct">распознано: «${esc(recText)}» · совпадение ${Math.round(s*100)}%</div>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn soft sm" data-action="speak-cur">${icon('volume')} Эталон</button><button class="btn soft sm" data-action="voice-retry">${icon('refresh')} Ещё раз</button></div></div>`;
+  snd(verdict==='miss'?'bad':'ok',verdict==='perfect'?3:0);
+  if(VC_CTX==='learn'){
+    const it=curItem();it.voice=verdict;
+    if(!it.voiceXp&&verdict!=='miss'){it.voiceXp=true;gainXP(verdict==='perfect'?8:4)}
+    setVCStatus(verdict==='miss'?'Повтори ещё раз или нажми «Запомнил»':'Отлично! Жми «Запомнил» 👇');
+  }else if(VC_CTX==='quiz'){
+    quizFinalize(curItem(),verdict!=='miss');
+  }else setVCStatus('Тренировка произношения вне урока — XP не начисляется');
+}
+function selfGrade(ok){
+  if(VC_CTX==='learn'){const it=curItem();it.voice=ok?'good':'miss';setVCStatus(ok?'Засчитано! Жми «Запомнил» 👇':'Ничего — послушай эталон ещё раз 🐢');snd(ok?'ok':'bad')}
+  else if(VC_CTX==='quiz'){quizFinalize(curItem(),ok)}
+}
+function recToggle(){
+  const btn=$('#recBtn');
+  if(MR&&MR.state==='recording'){stopRecordingEarly();return}
+  if(!MIC_OK){toast('Запись недоступна в этом браузере','warn');return}
+  if(!SECURE){micBlockedStatus();snd('bad');openMicHelp();return}
+  ensureAC();
+  startRecording(
+    left=>{if(btn){btn.classList.add('recording');btn.innerHTML=icon('stop')+` Стоп · 0:0${left}`}},
+    url=>{if(btn){btn.classList.remove('recording');btn.innerHTML=icon('record')+' Запись'}
+      const pb=$('#recPlayBtn');if(pb)pb.style.display='inline-flex';
+      setVCStatus('Записано! Сравни: «Моя запись» ↔ «Прослушать», затем оцени себя');snd('tick')},
+    err=>{if(btn){btn.classList.remove('recording');btn.innerHTML=icon('record')+' Запись'}
+      if(err==='denied'){setVCStatus(`Доступ запрещён 🔒 <button class="btn amber sm" data-action="mic-help">${icon('mic')} Как разрешить</button>`)}
+      else setVCStatus(err==='nodev'?'Микрофон не найден на устройстве':'Запись не поддерживается — используй самооценку')}
+  );
+}
+function recPlay(){
+  if(!recURL)return;
+  if(recAudio&&!recAudio.paused){recAudio.pause();recAudio.currentTime=0;return}
+  recAudio=new Audio(recURL);recAudio.play().catch(()=>{});
+  const wave=$('#waveMain');if(wave){wave.classList.add('live','listen');recAudio.onended=()=>wave.classList.remove('live','listen')}
+}
+
+/* ================= DRAWER ================= */
+let DR_K=null;
+function openDrawer(k){
+  const w=WMAP[k];if(!w)return;DR_K=k;VC_CTX='drawer';lastFocus=document.activeElement;
+  const s=S.words[k];
+  $('#drawerBody').innerHTML=`
+  <div class="drHead">${catChip(w.c)}<span class="chip">#${w.idx+1} из ${WORDS.length}</span><button class="icbtn" data-action="close-drawer" aria-label="Закрыть" id="drClose">${icon('x')}</button></div>
+  <div class="drWord kr">${w.k}</div><div class="rom" style="font-size:16px">${w.r}</div><div class="drRu">${esc(w.t)}</div>
+  <div style="margin-top:10px">${statusBadge(k)} ${ticks(s?s.st:0)}</div>
+  ${HOMONYMS.has(k)?`<div class="homoNote">${icon('sparkles')}<span><b>Омоним!</b> В корейском одно слово часто несёт несколько значений — контекст решает. Это не баг словаря, а особенность языка 😉</span></div>`:''}
+  ${vcHTML(false)}
+  <div class="drStats">
+    <div class="drStat"><span>Выучено</span><b>${s&&s.learned?fmtDate(s.learned):'—'}</b></div>
+    <div class="drStat"><span>Повторение</span><b>${s&&s.learned?dueLabel(k):'после изучения'}</b></div>
+    <div class="drStat"><span>Точность</span><b>${s&&(s.ok+s.miss)?Math.round(s.ok/(s.ok+s.miss)*100)+'% ('+(s.ok+s.miss)+')':'—'}</b></div>
+    <div class="drStat"><span>Просмотров</span><b>${s?s.seen:0}</b></div>
+  </div>
+  <div class="drFoot">
+    ${s&&s.learned?`<button class="btn danger sm" data-action="reset-word" data-k="${k}">${icon('refresh')} Сбросить прогресс</button>`
+    :`<button class="btn jade sm" data-action="mark-learned" data-k="${k}">${icon('check')} Отметить выученным</button>`}
+  </div>`;
+  $('#drawerScrim').classList.add('show');$('#drawer').classList.add('show');document.body.classList.add('locked');
+  setTimeout(()=>$('#drClose')?.focus(),80);
+}
+function closeDrawer(){
+  if(!$('#drawer').classList.contains('show'))return;
+  $('#drawerScrim').classList.remove('show');$('#drawer').classList.remove('show');
+  if(!$('#modal').classList.contains('show'))document.body.classList.remove('locked');
+  stopRec();cleanupRecorder(false);VC_CTX=null;DR_K=null;
+  try{TTS_OK&&speechSynthesis.cancel()}catch(e){}
+  if(lastWave){lastWave.classList.remove('live','listen');lastWave=null}
+  lastFocus&&lastFocus.focus&&lastFocus.focus();
+}
+
+/* ================= MODAL / SETTINGS ================= */
+function openModal(html){lastFocus=document.activeElement;$('#modalBody').innerHTML=html;$('#modalScrim').classList.add('show');$('#modal').classList.add('show');document.body.classList.add('locked')}
+function closeModal(){if(!$('#modal').classList.contains('show'))return;$('#modalScrim').classList.remove('show');$('#modal').classList.remove('show');if(!$('#drawer').classList.contains('show'))document.body.classList.remove('locked');lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function fillVoiceSelect(sel){
+  const ko=VOICES.filter(v=>/^ko/i.test(v.lang)),other=VOICES.filter(v=>!/^ko/i.test(v.lang));
+  sel.innerHTML=`<option value="">Авто (корейский)</option>`+ko.map(v=>`<option value="${esc(v.voiceURI)}" ${S.voiceURI===v.voiceURI?'selected':''}>★ ${esc(v.name)}</option>`).join('')+other.slice(0,30).map(v=>`<option value="${esc(v.voiceURI)}" ${S.voiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('');
+}
+function openSettings(){
+  openModal(`<div class="mHead"><h2>${icon('sliders')} Настройки</h2><button class="icbtn" data-action="close-modal" aria-label="Закрыть">${icon('x')}</button></div>
+  <div class="setSect"><h3>${icon('target')} Ежедневная цель</h3>
+    <div class="setRow"><span class="lbl">Новых слов в день<small>минимум 3 — маленький шаг каждый день</small></span>
+    <span class="stepper"><button data-action="goal-dec" aria-label="Меньше">${icon('minus')}</button><b id="goalVal">${S.goal}</b><button data-action="goal-inc" aria-label="Больше">${icon('plus')}</button></span></div></div>
+  <div class="setSect"><h3>${icon('volume')} Голос и звук</h3>
+    <div class="setRow"><span class="lbl">Голос озвучки</span><select id="setVoice" data-input="set-voice" style="max-width:250px"></select></div>
+    <div class="setRow"><span class="lbl">Скорость речи · <b id="rateVal">${S.rate.toFixed(2)}×</b></span><input type="range" id="setRate" data-input="set-rate" min="0.5" max="1.1" step="0.05" value="${S.rate}"></div>
+    <div class="setRow"><span class="lbl">Проверить голос</span><button class="btn soft sm" data-action="rate-test">${icon('play')} 안녕하세요</button></div>
+    <div class="setRow"><span class="lbl">Автоозвучка новых слов</span><label class="switch"><input type="checkbox" id="setAutoplay" data-input="set-autoplay" ${S.autoPlay?'checked':''}><i></i></label></div>
+    <div class="setRow"><span class="lbl">Звуковые эффекты</span><label class="switch"><input type="checkbox" id="setSound" data-input="set-sound" ${S.sound?'checked':''}><i></i></label></div></div>
+  <div class="setSect"><h3>${icon('mic')} Микрофон и распознавание</h3>
+    <div class="setRow"><span class="lbl">Строгость проверки · <b id="strictVal">${Math.round(S.strict*100)}%</b><small>ниже — мягче к акценту, выше — требовательнее</small></span><input type="range" id="setStrict" data-input="set-strict" min="0.5" max="0.95" step="0.01" value="${S.strict}"></div>
+    <div class="setRow"><span class="lbl">Доступ к микрофону<small>диагностика + пошаговое включение</small></span><button class="btn ${SECURE?'soft':'amber'} sm" data-action="mic-help">${icon('mic')} ${SECURE?'Диагностика':'Как включить'}</button></div></div>
+  <div class="setSect"><h3>${icon('download')} Данные</h3>
+    <div class="setRow"><span class="lbl">Экспорт прогресса<small>JSON-файл со всей статистикой — для переезда на HTTPS</small></span><button class="btn soft sm" data-action="export-progress">${icon('download')} Скачать</button></div>
+    <div class="setRow"><span class="lbl">Импорт прогресса<small>загрузи файл sori-progress.json</small></span><button class="btn soft sm" data-action="import-progress">${icon('upload')} Загрузить</button></div>
+    <div class="setRow"><span class="lbl" style="color:var(--red)">Стереть весь прогресс</span><button class="btn danger sm" data-action="reset-all">${icon('alert')} Сбросить</button></div></div>
+  <div style="text-align:right;margin-top:8px"><button class="btn primary" data-action="close-modal">Готово ${icon('check')}</button></div>`);
+  fillVoiceSelect($('#setVoice'));
+}
+function confirmReset(){
+  openModal(`<div class="mHead"><h2 style="color:var(--red)">${icon('alert')} Стереть всё?</h2><button class="icbtn" data-action="close-modal" aria-label="Закрыть">${icon('x')}</button></div>
+  <p class="sub">Будут удалены все ${learnedCount()} выученных слов, серия ${S.streak} дней, ${S.xp} XP и достижения. Это действие нельзя отменить.</p>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button class="btn soft" data-action="close-modal">Отмена</button><button class="btn danger" data-action="reset-all-confirm">${icon('alert')} Стереть всё</button></div>`);
+}
+function importProgress(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const p=JSON.parse(rd.result);
+        if(!p||typeof p!=='object'||!p.words||typeof p.xp!=='number')throw new Error('bad');
+        S=Object.assign(DEF(),p);S.words=p.words||{};S.days=p.days||{};S.ach=p.ach||{};S.today={date:'',assigned:[],plan:null};S.gh=Object.assign({user:'belkinao598-ux',repo:'sori'},p.gh||{});
+        save();ensureToday();closeModal();go('today');
+        toast(`Прогресс перенесён: ${learnedCount()} слов, ${S.xp} XP, серия ${S.streak} 🔥`,'success');snd('complete');confetti(100);
+      }catch(e){toast('Файл не похож на sori-progress.json 😕','danger')}
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ================= CONFETTI & AMBIENT ================= */
+const cfc=$('#confetti'),cfx=cfc.getContext('2d');
+const CF={p:[],run:false};
+function sizeCanvas(cv){const d=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*d;cv.height=innerHeight*d;cv.getContext('2d').setTransform(d,0,0,d,0,0)}
+sizeCanvas(cfc);
+function confetti(n){
+  if(RM)return;
+  const cols=['#8b7bff','#ff4d9d','#3ee0ff','#3ce6a6','#ffb020','#ff4d5e','#e35bff'];
+  for(let i=0;i<n;i++)CF.p.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.3,vx:(Math.random()-.5)*9,vy:-Math.random()*11-3,g:.28,s:Math.random()*7+4,c:cols[i%cols.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,life:1});
+  if(CF.p.length>420)CF.p.splice(0,CF.p.length-420);
+  if(!CF.run){CF.run=true;cfLoop()}
+}
+function cfLoop(){
+  cfx.clearRect(0,0,innerWidth,innerHeight);
+  CF.p=CF.p.filter(p=>p.life>0&&p.y<innerHeight+30);
+  CF.p.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.99;p.r+=p.vr;p.life-=.006;
+    cfx.save();cfx.translate(p.x,p.y);cfx.rotate(p.r);cfx.globalAlpha=Math.max(0,p.life);cfx.fillStyle=p.c;cfx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cfx.restore()});
+  if(CF.p.length){requestAnimationFrame(cfLoop)}else{CF.run=false;cfx.clearRect(0,0,innerWidth,innerHeight)}
+}
+const amb=$('#ambient'),ax=amb.getContext('2d');sizeCanvas(amb);
+const GLYPHS=[...'가나다라마바사아자차카타파하소리콘늘꿈별빛'];
+const AMB={g:[],run:false};
+for(let i=0;i<24;i++)AMB.g.push({ch:GLYPHS[i%GLYPHS.length],x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:22+Math.random()*46,vy:.12+Math.random()*.3,vx:(Math.random()-.5)*.15,a:.04+Math.random()*.07,c:WAVE_COLORS[i%5],ph:Math.random()*6});
+function ambDraw(t){
+  ax.clearRect(0,0,innerWidth,innerHeight);
+  AMB.g.forEach(g=>{
+    if(!RM){g.y-=g.vy;g.x+=g.vx+Math.sin(t/3000+g.ph)*.12;if(g.y<-70){g.y=innerHeight+70;g.x=Math.random()*innerWidth}}
+    ax.globalAlpha=g.a;ax.fillStyle=g.c;ax.font=`900 ${g.s}px 'Noto Sans KR',sans-serif`;ax.fillText(g.ch,g.x,g.y);
+  });
+  ax.globalAlpha=1;
+}
+function ambLoop(t){if(!AMB.run)return;ambDraw(t);requestAnimationFrame(ambLoop)}
+function ambStart(){if(AMB.run||RM){ambDraw(0);return}AMB.run=true;requestAnimationFrame(ambLoop)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){AMB.run=false}else ambStart()});
+let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{sizeCanvas(amb);sizeCanvas(cfc);if(RM)ambDraw(0)},150)});
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
+  const a=el.dataset.action,k=el.dataset.k;
+  ensureAC();
+  switch(a){
+    case 'nav':snd('tap');go(el.dataset.view);break;
+    case 'nav-cat':LIB.cat=el.dataset.cat;LIB.shown=80;snd('tap');go('library');break;
+    case 'start-daily':snd('tap');startSession('daily');break;
+    case 'start-review':snd('tap');startSession('review',el.dataset.pool);break;
+    case 'exit-session':{const ans=SES?SES.answered:0;go('today');if(ans)toast('Прогресс тренировки сохранён ✓','success');break}
+    case 'stage-go':snd('tap');SES.phase='item';renderSession();break;
+    case 'sound-toggle':S.sound=!S.sound;if(!S.sound){try{TTS_OK&&speechSynthesis.cancel()}catch(e){}if(recAudio)recAudio.pause();if(lastWave)lastWave.classList.remove('live','listen')}save();updateHeader();toast(S.sound?'Звук включён 🔊':'Звук выключен 🔇','info');if(S.sound)snd('ok');break;
+    case 'open-settings':snd('tap');openSettings();break;
+    case 'close-modal':closeModal();break;
+    case 'mic-help':snd('tap');openMicHelp();break;
+    case 'mic-test':micTest();break;
+    case 'copy-cmd':copyText(el.dataset.cmd);snd('tick');break;
+    case 'open-link':snd('tap');window.open(el.dataset.href,'_blank','noopener');break;
+    case 'scroll-to':{const t=document.getElementById(el.dataset.target);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});snd('tap');break}
+    case 'dismiss-mic-banner':S.hideMicBanner=true;save();{const b=$('#micBanner');if(b)b.remove()}toast('Окей! Включить микрофон можно позже — кнопка 🎙 в шапке','info');break;
+    case 'open-word':snd('tap');openDrawer(k);break;
+    case 'close-drawer':closeDrawer();break;
+    case 'speak-word':speak(k);break;
+    case 'speak-cur':{const w=vcTargetWord();w&&speak(w.k,{wave:$('#waveMain')});break}
+    case 'speak-slow-cur':{const w=vcTargetWord();w&&speak(w.k,{slow:true,wave:$('#waveMain')});break}
+    case 'syllable':{speak(el.dataset.syl);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');break}
+    case 'mic-check':micCheck();break;
+    case 'voice-retry':{const box=$('#vcResult');if(box)box.innerHTML='';setVCStatus(!SECURE?'Микрофон заблокирован адресом — кнопка «Как включить» выше':REC_OK?'Готов — нажми «Произнести»':'Запиши себя и оцени ниже');break}
+    case 'rec-toggle':recToggle();break;
+    case 'rec-play':recPlay();break;
+    case 'self-ok':selfGrade(true);break;
+    case 'self-bad':selfGrade(false);break;
+    case 'learn-next':learnNext(false);break;
+    case 'learn-skip':learnNext(true);break;
+    case 'quiz-opt':{
+      const it=curItem();if(!it||it.state==='done')break;
+      const i=+el.dataset.i;it.picked=i;quizFinalize(it,it.opts[i].k===it.w.k);break}
+    case 'quiz-next':advance();break;
+    case 'build-tile':{
+      const it=curItem();if(!it||it.state==='done')break;
+      const t=it.tray.find(x=>x.id===+el.dataset.i);if(!t||t.used)break;
+      const si=it.slots.indexOf(null);if(si<0)break;
+      t.used=true;it.slots[si]=t;snd('tick');
+      if(it.slots.every(Boolean)){
+        const guess=it.slots.map(x=>x.s).join('');
+        if(guess===it.w.k){quizFinalize(it,it.attempts===0)}
+        else{it.attempts++;snd('bad');
+          $$('#buildSlots .slot').forEach(s=>s.classList.add('bad'));
+          setTimeout(()=>{if(!SES||curItem()!==it||it.state==='done')return;it.tray.forEach(x=>x.used=false);it.slots=it.slots.map(()=>null);renderSession()},600);
+          break}
+      }else renderSession();
+      break}
+    case 'build-slot':{
+      const it=curItem();if(!it||it.state==='done')break;
+      const i=+el.dataset.i,t=it.slots[i];if(!t)break;
+      t.used=false;it.slots[i]=null;snd('tap');renderSession();break}
+    case 'build-reveal':{const it=curItem();if(it&&it.state!=='done')quizFinalize(it,false);break}
+    case 'results-done':go('today');break;
+    case 'results-mix':startSession('review','mix');break;
+    case 'lib-more':LIB.shown+=80;renderLibList();snd('tap');break;
+    case 'goal-dec':S.goal=clamp(S.goal-1,3,10);$('#goalVal').textContent=S.goal;adjustAssignment();save();snd('tap');break;
+    case 'goal-inc':S.goal=clamp(S.goal+1,3,10);$('#goalVal').textContent=S.goal;adjustAssignment();save();snd('tap');break;
+    case 'rate-test':speak('안녕하세요');break;
+    case 'export-progress':{
+      const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+      const u=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=u;aEl.download='sori-progress.json';aEl.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
+      toast('Прогресс сохранён в файл 📦','success');break}
+    case 'import-progress':importProgress();break;
+    case 'reset-all':confirmReset();break;
+    case 'reset-all-confirm':S=DEF();save();closeModal();go('today');toast('Начинаем с чистого листа 🌱','info');break;
+    case 'mark-learned':{
+      const s=ws(k),t=todayStr();if(!s.learned){s.learned=t;s.st=1;s.due=addDays(t,1);s.seen++;gainXP(2);checkAch();save();snd('learn');toast(`«${k}» отмечено как выученное`,'success');openDrawer(k);updateHeader();if(CUR==='library')renderLibList()}
+      break}
+    case 'reset-word':{
+      const snap=S.words[k]?{...S.words[k]}:null;delete S.words[k];save();snd('tap');
+      toast(`Прогресс «${k}» сброшен`,'warn',{label:'Отменить',fn:()=>{if(snap){S.words[k]=snap;save();updateHeader();if(CUR==='library')renderLibList();if(DR_K===k)openDrawer(k);toast('Восстановлено ✓','success')}}});
+      openDrawer(k);updateHeader();if(CUR==='library')renderLibList();break}
+    case 'toast-act':{const fn=toastActs[el.dataset.t];if(fn)fn();const t=$('#'+el.dataset.t);t&&t.remove();break}
+  }
+});
+let searchT=null;
+document.addEventListener('input',e=>{
+  const el=e.target,id=el.dataset.input;if(!id)return;
+  if(id==='lib-search'){LIB.q=el.value;LIB.shown=80;clearTimeout(searchT);searchT=setTimeout(renderLibList,140)}
+  else if(id==='set-rate'){S.rate=+el.value;$('#rateVal').textContent=S.rate.toFixed(2)+'×';save()}
+  else if(id==='set-strict'){S.strict=+el.value;$('#strictVal').textContent=Math.round(S.strict*100)+'%';save()}
+  else if(id==='gh-user'||id==='gh-repo'){S.gh[id==='gh-user'?'user':'repo']=el.value;save();const g=$('#ghLinks');if(g)g.innerHTML=ghLinksHTML()}
+});
+document.addEventListener('change',e=>{
+  const el=e.target,id=el.dataset.input;if(!id)return;
+  if(id==='lib-cat'){LIB.cat=el.value;LIB.shown=80;renderLibList()}
+  else if(id==='lib-status'){LIB.status=el.value;LIB.shown=80;renderLibList()}
+  else if(id==='lib-sort'){LIB.sort=el.value;LIB.shown=80;renderLibList()}
+  else if(id==='set-voice'){S.voiceURI=el.value;save()}
+  else if(id==='set-autoplay'){S.autoPlay=el.checked;save()}
+  else if(id==='set-sound'){S.sound=el.checked;save();updateHeader();if(S.sound)snd('ok')}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('#modal').classList.contains('show'))closeModal();
+    else if($('#drawer').classList.contains('show'))closeDrawer();
+    else if(SES){const ans=SES.answered;go('today');if(ans)toast('Прогресс тренировки сохранён ✓','success')}
+    return;
+  }
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='select'||tag==='textarea')return;
+  if($('#modal').classList.contains('show')||$('#drawer').classList.contains('show'))return;
+  if(e.key==='Enter'){const n=document.querySelector('[data-next]');if(n){e.preventDefault();n.click()}}
+  else if(e.key===' '&&SES&&SES.phase==='item'){
+    e.preventDefault();
+    const st=curStage();
+    if(st.type==='learn'||['ko2ru','listen'].includes(curItem().fmt)){const w=vcTargetWord();w&&speak(w.k,{wave:$('#waveMain')})}
+  }
+  else if(['1','2','3','4'].includes(e.key)&&SES&&SES.phase==='item'&&curStage().type==='quiz'){
+    const it=curItem();if(it.state==='ask'&&it.opts){const b=document.querySelector(`[data-action="quiz-opt"][data-i="${+e.key-1}"]`);b&&b.click()}
+  }
+});
+
+/* ================= INIT ================= */
+ensureToday();
+updateHeader();
+go('today');
+ambStart();
+queryPerm();
+if(S.sessions===0&&learnedCount()===0)setTimeout(()=>toast('안녕하세요! Сегодняшние три слова уже ждут 👇','info'),900);
+</script>
+</body>
+</html>
